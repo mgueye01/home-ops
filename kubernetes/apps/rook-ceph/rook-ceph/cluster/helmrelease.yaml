@@ -70,6 +70,17 @@ spec:
         urlPrefix: /
         ssl: false
         prometheusEndpoint: http://prometheus-operated.observability.svc.cluster.local:9090
+      healthCheck:
+        muteHealthWarning:
+          # CSI keys stay aes until the nodes run Linux 7.0+, so these warnings cannot clear yet
+          AUTH_INSECURE_ROTATING_SERVICE_KEY_TYPE:
+            policy: mute
+          AUTH_INSECURE_CLIENT_KEY_TYPE:
+            policy: mute
+          AUTH_INSECURE_KEYS_ALLOWED:
+            policy: mute
+          AUTH_INSECURE_KEYS_CREATABLE:
+            policy: mute
       mgr:
         modules:
           - name: diskprediction_local
@@ -91,6 +102,18 @@ spec:
             # dummy0 /32 per node (10.0.101.N), routed over the TB4 mesh — an OSD bound to a
             # TB4 link IP loses it when the neighbour goes down and stalls all writes
             - "10.0.101.0/24"
+      security:
+        cephx:
+          # bump keyGeneration to rotate again
+          daemon:
+            keyRotationPolicy: KeyGeneration
+            keyGeneration: 2
+          csi:
+            keyType: aes # kernel RBD/CephFS clients need Linux 7.0+ for aes256k
+          rbdMirrorPeer:
+            keyRotationPolicy: KeyGeneration
+            keyGeneration: 2
+            keyType: aes256k # no mirror peers
       storage:
         useAllNodes: true
         useAllDevices: false
