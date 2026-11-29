@@ -16,7 +16,11 @@ spec:
     cacheCapacity: ${VOLSYNC_CAPACITY:=5Gi}
     cacheStorageClassName: ${VOLSYNC_CACHE_SNAPSHOTCLASS:=ceph-block}
     compression: zstd-fastest
+    # Explicit limits: the auto values (70% + 20% of the cache PVC) leave no room for
+    # kopia's index-blobs cache, which has no hard limit and fills the volume over time
+    contentCacheSizeLimitMB: 512
     copyMethod: Snapshot
+    metadataCacheSizeLimitMB: 1024
     moverSecurityContext:
       runAsUser: ${VOLSYNC_PUID:=1000}
       runAsGroup: ${VOLSYNC_PGID:=1000}
