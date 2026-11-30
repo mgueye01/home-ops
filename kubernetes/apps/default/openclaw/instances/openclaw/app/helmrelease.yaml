@@ -203,6 +203,11 @@ spec:
             app:
               - path: /home/linuxbrew/.linuxbrew
                 subPath: linuxbrew
+              # Same dir, mounted over its own location in the state dir: the
+              # startup state upgrade copies ~/.openclaw minus mount points and
+              # follows brew's symlinks (5.8G -> 26G, ENOSPC). Mount = skipped.
+              - path: /home/tapha/.openclaw/linuxbrew
+                subPath: linuxbrew
       config-file:
         type: configMap
         name: openclaw-config
