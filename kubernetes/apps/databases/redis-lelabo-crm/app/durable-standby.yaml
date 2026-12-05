@@ -55,7 +55,11 @@ spec:
               # Redis configuration quoted-string escaping; do not log the secret.
               escaped="${password//\\/\\\\}"
               escaped="${escaped//\"/\\\"}"
-              printf 'bind 0.0.0.0\nport 6379\nprotected-mode yes\ndir /data\nappendonly yes\nappendfsync everysec\naof-use-rdb-preamble yes\nreplica-read-only yes\nreplicaof redis-lelabo-crm-master.databases.svc.cluster.local 6379\nrequirepass "%s"\nmasterauth "%s"\n' "$escaped" "$escaped" > /tmp/redis.conf
+              # Keep the independent standby reversible across Redis image updates:
+              # newer RDB preambles can be unreadable by the previous Redis binary.
+              # Plain AOF retains persistence; disable periodic local RDB snapshots.
+              # The source master stays pinned independently and is not changed here.
+              printf 'bind 0.0.0.0\nport 6379\nprotected-mode yes\ndir /data\nsave ""\nappendonly yes\nappendfsync everysec\naof-use-rdb-preamble no\nreplica-read-only yes\nreplicaof redis-lelabo-crm-master.databases.svc.cluster.local 6379\nrequirepass "%s"\nmasterauth "%s"\n' "$escaped" "$escaped" > /tmp/redis.conf
               unset password escaped
               exec /opt/bitnami/redis/bin/redis-server /tmp/redis.conf
           ports:
