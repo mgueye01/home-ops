@@ -6,5 +6,4 @@ namespace: databases
 resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
-  - ./durable-standby.yaml
   - monitoring
