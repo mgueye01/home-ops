@@ -43,6 +43,11 @@ spec:
       save 300 100
       save 60 10000
     master:
+      # Keep chart-only metadata updates from repulling mutable :latest images.
+      # These retained labels are not evidence of the running Redis version.
+      podLabels:
+        helm.sh/chart: redis-28.3.17
+        app.kubernetes.io/version: 8.10.3
       persistence:
         enabled: true
         storageClass: ceph-block
@@ -54,6 +59,9 @@ spec:
         limits:
           memory: 512Mi
     replica:
+      podLabels:
+        helm.sh/chart: redis-28.3.17
+        app.kubernetes.io/version: 8.10.3
       persistence:
         enabled: true
         storageClass: ceph-block

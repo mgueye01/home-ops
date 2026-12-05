@@ -36,6 +36,12 @@ spec:
       existingSecret: redis-lelabo-crm-secret
       existingSecretPasswordKey: redis-password
     master:
+      # Preserve existing cosmetic labels: a chart-only bump must not restart
+      # this emptyDir master and discard CRM queues. Runtime changes still roll.
+      # Remove only after a separately verified durable-master migration.
+      podLabels:
+        helm.sh/chart: redis-28.3.17
+        app.kubernetes.io/version: 8.10.3
       persistence:
         enabled: false
       resources:
@@ -45,6 +51,9 @@ spec:
         limits:
           memory: 100Mi
     replica:
+      podLabels:
+        helm.sh/chart: redis-28.3.17
+        app.kubernetes.io/version: 8.10.3
       replicaCount: 0
       persistence:
         enabled: false
