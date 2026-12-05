@@ -1,0 +1,123 @@
+---
+# Independent standby: creating it never replaces the existing emptyDir master.
+# This is a preservation prerequisite, NOT an automatic failover/cutover.
+# Keep this replica out of the application's existing Service selectors.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-lelabo-crm-durable
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: redis-lelabo-crm-durable
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis-lelabo-crm-durable
+  annotations:
+    # Shell parameter expansions below are not Flux substitution variables.
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  serviceName: redis-lelabo-crm-durable
+  replicas: 1
+  revisionHistoryLimit: 3
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: redis-lelabo-crm-durable
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: redis-lelabo-crm-durable
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: redis
+          # Exact currently running source Redis 8.2.2, not mutable latest.
+          image: registry-1.docker.io/bitnami/redis@sha256:9a5f3428a3bfcd97eb8647af7f4d0e4c6179f6f9decbd13ed66df832a72233f5
+          command: [/bin/bash, -ec]
+          args:
+            - |
+              umask 077
+              password="$(cat /secrets/redis-password)"
+              [[ -n "$password" && "$password" != *$'\n'* && "$password" != *$'\r'* ]] || exit 1
+              # Redis configuration quoted-string escaping; do not log the secret.
+              escaped="${password//\\/\\\\}"
+              escaped="${escaped//\"/\\\"}"
+              printf 'bind 0.0.0.0\nport 6379\nprotected-mode yes\ndir /data\nappendonly yes\nappendfsync everysec\naof-use-rdb-preamble yes\nreplica-read-only yes\nreplicaof redis-lelabo-crm-master.databases.svc.cluster.local 6379\nrequirepass "%s"\nmasterauth "%s"\n' "$escaped" "$escaped" > /tmp/redis.conf
+              unset password escaped
+              exec /opt/bitnami/redis/bin/redis-server /tmp/redis.conf
+          ports:
+            - name: redis
+              containerPort: 6379
+          startupProbe:
+            tcpSocket:
+              port: redis
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command:
+                - /bin/bash
+                - -ec
+                - |
+                  export REDISCLI_AUTH="$(cat /secrets/redis-password)"
+                  redis-cli --raw INFO replication | tr -d '\r' | grep -qx 'master_link_status:up'
+            periodSeconds: 10
+            timeoutSeconds: 5
+          # No liveness restart on transient replication disconnect.
+          securityContext:
+            runAsUser: 1001
+            runAsGroup: 1001
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: scratch
+              mountPath: /tmp
+            - name: password
+              mountPath: /secrets
+              readOnly: true
+      volumes:
+        - name: scratch
+          emptyDir:
+            sizeLimit: 16Mi
+        - name: password
+          secret:
+            secretName: redis-lelabo-crm-secret
+            defaultMode: 0440
+            items:
+              - key: redis-password
+                path: redis-password
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: ceph-block
+        resources:
+          requests:
+            storage: 1Gi
