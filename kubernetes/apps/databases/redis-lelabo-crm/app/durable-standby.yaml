@@ -45,7 +45,7 @@ spec:
       containers:
         - name: redis
           # Exact currently running source Redis 8.2.2, not mutable latest.
-          image: registry-1.docker.io/bitnami/redis@sha256:13874a0f153d1c0b36e9ddd14dfdb4d9828cf5d0d9d62fc7c3ba659928dc3058
+          image: registry-1.docker.io/bitnami/redis@sha256:94663aefa4f26531c1f63dfe3d0ea175c45a6b70cd3d30323324a86d928532b0
           command: [/bin/bash, -ec]
           args:
             - |
