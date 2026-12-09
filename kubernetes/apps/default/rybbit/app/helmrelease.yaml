@@ -109,7 +109,7 @@ spec:
           init-clickhouse:
             image:
               repository: curlimages/curl
-              tag: 8.23.0
+              tag: 8.24.0
             command:
               - sh
               - -c
