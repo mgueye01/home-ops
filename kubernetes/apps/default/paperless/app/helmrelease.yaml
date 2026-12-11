@@ -43,6 +43,10 @@ spec:
               repository: ghcr.io/paperless-ngx/paperless-ngx
               tag: 3.6.0
             env:
+              # Keep shared signed cache compatible before/after 3.6.0 and revert.
+              # This changes Django cache keys only, never Celery broker prefixes.
+              PAPERLESS_CACHE_BACKEND: homelab_cache.SignedRedisCache
+              PYTHONPATH: /opt/homelab-cache
               PAPERLESS_CONSUMER_POLLING: 5
               PAPERLESS_CONSUMER_RECURSIVE: "true"
               PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS: "true"
@@ -139,6 +143,14 @@ spec:
                 port: *port
 
     persistence:
+      cache-compat:
+        type: configMap
+        name: paperless-cache-compat
+        advancedMounts:
+          paperless:
+            app:
+              - path: /opt/homelab-cache
+                readOnly: true
       library:
         existingClaim: paperless-nfs
         globalMounts:
