@@ -30,6 +30,15 @@ Receipt: `~/.hermes/state/home-ops-openwebui-pvc-20261212175651/private-gateway-
 This closes the private HTTP routing/abort boundary only: it does NOT prove public
 TLS restoration, production abort, candidate promotion or post-admission recovery.
 
+Fixture isolation caveat: Gatus auto-discovers HTTPRoutes across namespaces.
+The private fixture's `open-webui` route temporarily collided with the production
+endpoint name/group, causing Gatus to restart on duplicate configuration. The
+fixture route was removed, the sidecar removed its endpoint, and Gatus recovered
+without a workload patch or data restore. Every future synthetic route must set
+`gatus.home-operations.com/enabled: "false"` and exclude external-dns discovery;
+private networking alone does not isolate cluster-wide observers. The fixture
+receipt proves routing behavior, not an absence of operational side effects.
+
 ## Exact scope and first-stop acceptance
 
 * Existing `default/open-webui` HelmRelease remains the single application owner.
