@@ -17,6 +17,19 @@ removed. This proves private staged routing, NOT lossless post-admission downgra
 Operator-local receipt: `~/.hermes/state/home-ops-openwebui-pvc-20261212154721/maintenance-runtime-results.json`.
 Fresh preflight: `~/.hermes/state/home-ops-review-20261212T162739Z/`.
 
+The first-stop admission-abort boundary was separately exercised with a dedicated
+PRIVATE Envoy GatewayClass, ClusterIP-only proxy, fixture.invalid HTTPRoute and
+synthetic original PVC: authenticated owner/chat/history readback before stop;
+exact-SHA first-stop and positive writer-zero gate; actual routed gateway HTTP404;
+actual Git revert to the exact baseline tree; newly recreated HTTPRoute
+Accepted/ResolvedRefs; authenticated owner/history readback through the proxy,
+unchanged original PVC UID and a quiet health check. Absolute Cilium app fence was
+pruned on revert. No LoadBalancer, NodePort, hostPort, public DNS or public listener
+was created. Gateway/controller/PVC/namespace/temporary branch cleanup verified.
+Receipt: `~/.hermes/state/home-ops-openwebui-pvc-20261212175651/private-gateway-abort-results.json`.
+This closes the private HTTP routing/abort boundary only: it does NOT prove public
+TLS restoration, production abort, candidate promotion or post-admission recovery.
+
 ## Exact scope and first-stop acceptance
 
 * Existing `default/open-webui` HelmRelease remains the single application owner.
@@ -64,6 +77,36 @@ observe Flux exact revision, old Deployment/image, restored route, localhost hea
 and HTTPS /health. This is safe only while original data was never migrated and
 no candidate writes/effects were admitted. After candidate writes, use the staged
 stopped-parent revert instead; do NOT revert the original fence blindly.
+
+## Bounded maintenance deadline and stop/abort conditions
+
+This draft is not permission to stop production merely to exercise an abort.
+Before marking it ready, persist a single-writer run receipt with exact baseline
+main/head SHA, original PVC UID, fresh backup and health evidence, start time,
+absolute deadlines, and the qualified continuation/recovery commits. Do not start
+if another writer is active or fewer than 25 minutes remain in this run.
+
+* Before the first merge: prepare the first-stop Git revert branch and verify its
+  tree equals baseline. Ensure CI and the normal Flux source path are operational.
+* First-stop acceptance deadline: 5 minutes after merge. Require two fresh positive
+  zero-gate reads 5 seconds apart, exact Flux revision/current Helm generation,
+  no app/PVC Pod including terminating Pods, no public route, and unchanged PVC UID.
+* If stop acceptance fails, API/Flux becomes unhealthy, writer identity is uncertain,
+  the next storage gate fails, or the 5-minute deadline expires: stop the batch.
+  Before candidate migration/writes, integrate the prepared first-stop revert via
+  PR into main immediately; never substitute a direct scale or Helm rollback.
+* Reserve 10 minutes for abort integration, exact-SHA Flux rollout, old original-PVC
+  readiness, route Accepted/ResolvedRefs, authenticated owner/history readback and
+  public HTTPS health, followed by a quiet check. A missed recovery deadline is an
+  actionable incident, not permission to bypass CI or restore over data.
+* Private-only maintenance must finish or enter its qualified abort within 15
+  minutes of the first merge. Do not start candidate migration without enough time
+  and an executable post-candidate recovery path. After candidate writes/effects,
+  first-stop revert is forbidden: use the stopped-retained-parent revert and preserve
+  all candidate stores/effects; do not reopen stale data to meet a deadline.
+* Do not leave an application intentionally unavailable between scheduled runs.
+  Public admission/post-admission recovery must be qualified before a production
+  candidate run; otherwise keep this PR draft and production unchanged.
 
 ## Present technical hold
 
