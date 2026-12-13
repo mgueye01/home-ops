@@ -110,18 +110,15 @@ spec:
       #     - path: /scripts/pushover-notifier.sh
       #       subPath: pushover-notifier.sh
       #       readOnly: true
+      # One mount for library and downloads: an import is then a rename on the NAS,
+      # not a second copy. Two NFS mounts (or two subPaths) cannot rename or hardlink
+      # across each other. Same paths as SABnzbd: /media/Downloads/sabnzbd, /media/Movie.
       media:
         type: nfs
         server: nas.g-eye.tech
-        path: /volume1/video/Movie
+        path: /volume1/video
         globalMounts:
           - path: /media
-      downloads:
-        type: nfs
-        server: nas.g-eye.tech
-        path: /volume1/video/Downloads/sabnzbd
-        globalMounts:
-          - path: /downloads
       backup:
         enabled: true
         type: nfs
