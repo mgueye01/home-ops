@@ -1,9 +1,7 @@
----
-# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: &app karakeep
+  name: karakeep
 spec:
   interval: 1h
   chartRef:
@@ -22,7 +20,7 @@ spec:
       karakeep:
         strategy: Recreate
         annotations:
-          reloader.stakater.com/auto: "true"
+          reloader.stakater.com/auto: 'true'
         containers:
           app:
             image:
@@ -43,8 +41,8 @@ spec:
               INFERENCE_TEXT_MODEL: gemini-2.0-flash
               INFERENCE_IMAGE_MODEL: gemini-2.0-flash
             envFrom:
-              - secretRef:
-                  name: karakeep-secret
+            - secretRef:
+                name: karakeep-secret
             probes:
               liveness:
                 enabled: true
@@ -56,62 +54,63 @@ spec:
                 memory: 512Mi
               limits:
                 memory: 2Gi
+        replicas: 1
       chrome:
         annotations:
-          reloader.stakater.com/auto: "true"
+          reloader.stakater.com/auto: 'true'
         containers:
           app:
             image:
               repository: docker.io/zenika/alpine-chrome
               tag: 124@sha256:eb3378c1ed0079f94db054a5fe1aaa790a254ec0d6bbc67eda052420d86a179d
             command:
-              - chromium-browser
+            - chromium-browser
             args:
-              - --headless
-              - --no-sandbox
-              - --disable-gpu
-              - --disable-dev-shm-usage
-              - --remote-debugging-address=0.0.0.0
-              - --remote-debugging-port=9222
-              - --hide-scrollbars
+            - --headless
+            - --no-sandbox
+            - --disable-gpu
+            - --disable-dev-shm-usage
+            - --remote-debugging-address=0.0.0.0
+            - --remote-debugging-port=9222
+            - --hide-scrollbars
             securityContext:
               capabilities:
                 drop:
-                  - ALL
+                - ALL
             resources:
               requests:
                 cpu: 10m
                 memory: 512Mi
               limits:
                 memory: 2Gi
-
+        replicas: 1
       meilisearch:
         strategy: Recreate
         annotations:
-          reloader.stakater.com/auto: "true"
+          reloader.stakater.com/auto: 'true'
         pod:
           affinity:
             podAffinity:
               requiredDuringSchedulingIgnoredDuringExecution:
-                - labelSelector:
-                    matchExpressions:
-                      - key: app.kubernetes.io/name
-                        operator: In
-                        values:
-                          - *app
-                      - key: app.kubernetes.io/controller
-                        operator: In
-                        values:
-                          - *app
-                  topologyKey: kubernetes.io/hostname
+              - labelSelector:
+                  matchExpressions:
+                  - key: app.kubernetes.io/name
+                    operator: In
+                    values:
+                    - karakeep
+                  - key: app.kubernetes.io/controller
+                    operator: In
+                    values:
+                    - karakeep
+                topologyKey: kubernetes.io/hostname
         containers:
           app:
             image:
               repository: docker.io/getmeili/meilisearch
               tag: v1.59.0
             args:
-              - /bin/meilisearch
-              - --upgrade-db
+            - /bin/meilisearch
+            - --upgrade-db
             env:
               MEILI_NO_ANALYTICS: true
               MEILI_MASTER_KEY:
@@ -124,6 +123,7 @@ spec:
                 cpu: 10m
               limits:
                 memory: 2Gi
+        replicas: 1
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -134,37 +134,36 @@ spec:
     route:
       app:
         annotations:
-          gatus.home-operations.com/enabled: "true"
-          gatus.home-operations.com/endpoint: |-
-            conditions: ["[STATUS] == 200"]
+          gatus.home-operations.com/enabled: 'true'
+          gatus.home-operations.com/endpoint: 'conditions: ["[STATUS] == 200"]'
         hostnames:
-          - karakeep.g-eye.io
+        - karakeep.g-eye.io
         parentRefs:
-          - name: envoy-external
-            namespace: network
-            sectionName: https
+        - name: envoy-external
+          namespace: network
+          sectionName: https
         rules:
-          - backendRefs:
-              - identifier: app
-                port: &port 3000
+        - backendRefs:
+          - identifier: app
+            port: 3000
     persistence:
       data:
-        existingClaim: *app
+        existingClaim: karakeep
         advancedMounts:
           karakeep:
             app:
-              - path: /data
-                subPath: karakeep
+            - path: /data
+              subPath: karakeep
           meilisearch:
             app:
-              - path: /meili_data
-                subPath: meilisearch
+            - path: /meili_data
+              subPath: meilisearch
     service:
       app:
         controller: karakeep
         ports:
           http:
-            port: *port
+            port: 3000
       chrome:
         controller: chrome
         ports:
