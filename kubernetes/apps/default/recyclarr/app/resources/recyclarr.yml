@@ -43,49 +43,10 @@
         type: sqp-streaming
 
       quality_profiles:
-        - trash_id: 5128baeb2b081b72126bc8482b2a86a0 # SQP-1 (2160p)
+        # MULTi (VO + VF) first, VO alone as fallback. The guide's score set gives
+        # +500 to "Language: Original + French" and -10000 to "Language: Not Original";
+        # the French release-group tiers and default CF groups sync automatically.
+        # Needs "Multi Languages" = Original + French on the Radarr indexer.
+        - trash_id: 1fef28c8c919f31cd86283b1baf527d4 # [French MULTi.VO] UHD Remux (2160p)
           reset_unmatched_scores:
             enabled: true
-
-      custom_formats:
-        # French Language Priority
-        - trash_ids:
-            - 4b900e171accbfb172729b63323ea8ca # MULTi (French + Original)
-          assign_scores_to:
-            - name: SQP-1 (2160p)
-              score: 200
-
-        - trash_ids:
-            - 404c08fd0bd67f39b4d8e5709319094e # VFF (TRUEFRENCH)
-          assign_scores_to:
-            - name: SQP-1 (2160p)
-              score: 150
-
-        - trash_ids:
-            - 4cafa20d5584f6ba1871d1b8941aa3cb # VOF (Version Originale Française)
-          assign_scores_to:
-            - name: SQP-1 (2160p)
-              score: 100
-
-        - trash_ids:
-            - 52772f1cad6b5d26c2551f79bc538a50 # VFI (Version Française Internationale)
-          assign_scores_to:
-            - name: SQP-1 (2160p)
-              score: 80
-
-        - trash_ids:
-            - b6ace47331a1d3b77942fc18156f6df6 # VFQ (Version Française Québec)
-          assign_scores_to:
-            - name: SQP-1 (2160p)
-              score: 60
-
-        # Unwanted/Bad releases
-        - trash_ids:
-            - 7a0d1ad358fee9f5b074af3ef3f9d9ef # hallowed
-            - b6832f586342ef70d9c128d40c07b872 # Bad Dual Groups
-            - ae9b7c9ebde1f3bd336a8cbd1ec4c5e5 # No-RlsGroup
-            - 7357cf5161efbf8c4d5d0c30b4815ee2 # Obfuscated
-            - 5c44f52a8714fdd79bb4d98e2673be1f # Retags
-            - f537cf427b64c38c8e36298f657e4828 # Scene
-          assign_scores_to:
-            - name: SQP-1 (2160p)
