@@ -176,3 +176,53 @@ spec:
     copyMethod: Snapshot
     volumeSnapshotClassName: hermes-karakeep-native-20261213134440
     storageClassName: hermes-karakeep-native-20261213134440
+---
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: stopped
+  namespace: hermes-karakeep-native-20261213134440
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  volumeSnapshotClassName: hermes-karakeep-native-20261213134440
+  source:
+    persistentVolumeClaimName: retained
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: candidate
+  namespace: hermes-karakeep-native-20261213134440
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: hermes-karakeep-native-20261213134440
+  resources:
+    requests:
+      storage: 1Gi
+  dataSource:
+    apiGroup: snapshot.storage.k8s.io
+    kind: VolumeSnapshot
+    name: stopped
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: recovery
+  namespace: hermes-karakeep-native-20261213134440
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: hermes-karakeep-native-20261213134440
+  resources:
+    requests:
+      storage: 1Gi
+  dataSource:
+    apiGroup: snapshot.storage.k8s.io
+    kind: VolumeSnapshot
+    name: stopped
