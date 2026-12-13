@@ -3,6 +3,5 @@ kind: Kustomization
 resources:
 - ./externalsecret.yaml
 - ./helmrelease.yaml
-- ./maintenance-admission.yaml
 - ./maintenance-storage.yaml
 - ./maintenance-engine-backup.yaml
