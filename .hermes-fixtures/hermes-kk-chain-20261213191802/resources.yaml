@@ -109,7 +109,7 @@ spec:
                 cpu: 10m
               limits:
                 memory: 2Gi
-        replicas: 1
+        replicas: 0
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
