@@ -214,3 +214,20 @@ spec:
     copyMethod: Snapshot
     volumeSnapshotClassName: hermes-karakeep-inflight-20261213164409
     storageClassName: hermes-karakeep-inflight-20261213164409
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ingress-drain
+  namespace: hermes-karakeep-inflight-20261213164409
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: karakeep
+      app.kubernetes.io/controller: karakeep
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app.kubernetes.io/controller: chrome
+    - matchLabels:
+        app.kubernetes.io/controller: meilisearch
