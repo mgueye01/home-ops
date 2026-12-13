@@ -33,16 +33,74 @@ spec:
       retries: 3
   values:
     fullnameOverride: snmp-exporter
+    # Loaded on top of the default snmp.yml shipped in the image (both --config.file are merged).
+    extraArgs:
+      - --config.file=/etc/snmp_exporter/snmp.yml
+    config: |
+      modules:
+        # What the Synology dashboards query and the default "synology"/"if_mib" modules lack:
+        # ifName as a metric (the dashboards list interfaces with label_values(ifName, ifName)),
+        # the HOST-RESOURCES storage table (file systems and memory) and the process count.
+        synology_extra:
+          walk:
+            - 1.3.6.1.2.1.31.1.1.1.1
+            - 1.3.6.1.2.1.25.2.3.1
+          get:
+            - 1.3.6.1.2.1.25.1.6.0
+          metrics:
+            - name: ifName
+              oid: 1.3.6.1.2.1.31.1.1.1.1
+              type: DisplayString
+              help: The textual name of the interface - 1.3.6.1.2.1.31.1.1.1.1
+              indexes:
+                - labelname: ifIndex
+                  type: gauge
+            - name: hrSystemProcesses
+              oid: 1.3.6.1.2.1.25.1.6
+              type: gauge
+              help: The number of process contexts currently loaded or running - 1.3.6.1.2.1.25.1.6
+            - name: hrStorageDescr
+              oid: 1.3.6.1.2.1.25.2.3.1.3
+              type: DisplayString
+              help: A description of the type and instance of the storage - 1.3.6.1.2.1.25.2.3.1.3
+              indexes:
+                - labelname: hrStorageIndex
+                  type: gauge
+            - name: hrStorageAllocationUnits
+              oid: 1.3.6.1.2.1.25.2.3.1.4
+              type: gauge
+              help: The size, in bytes, of the data objects allocated from this pool - 1.3.6.1.2.1.25.2.3.1.4
+              indexes: &hrStorageIndexes
+                - labelname: hrStorageIndex
+                  type: gauge
+              lookups: &hrStorageLookups
+                - labels: [hrStorageIndex]
+                  labelname: hrStorageDescr
+                  oid: 1.3.6.1.2.1.25.2.3.1.3
+                  type: DisplayString
+            - name: hrStorageSize
+              oid: 1.3.6.1.2.1.25.2.3.1.5
+              type: gauge
+              help: The size of the storage, in units of hrStorageAllocationUnits - 1.3.6.1.2.1.25.2.3.1.5
+              indexes: *hrStorageIndexes
+              lookups: *hrStorageLookups
+            - name: hrStorageUsed
+              oid: 1.3.6.1.2.1.25.2.3.1.6
+              type: gauge
+              help: The amount of the storage allocated, in units of hrStorageAllocationUnits - 1.3.6.1.2.1.25.2.3.1.6
+              indexes: *hrStorageIndexes
+              lookups: *hrStorageLookups
     serviceMonitor:
       enabled: true
       params:
         # Feeds the "Synology NAS Overview" and "Synology NAS Details" Grafana dashboards.
         # SNMP v2c, community "public", enabled in DSM (Control Panel > Terminal & SNMP).
-        # The modules are the ones shipped in the exporter's default snmp.yml.
+        # Modules: the defaults shipped in the image, plus synology_extra above.
         - name: nas
           target: nas.g-eye.tech
           module:
             - synology
+            - synology_extra
             - if_mib
             - system
             - ucd_system_stats
