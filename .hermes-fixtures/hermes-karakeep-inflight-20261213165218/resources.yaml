@@ -229,10 +229,3 @@ spec:
   - fromEndpoints:
     - matchLabels:
         k8s:io.kubernetes.pod.namespace: hermes-karakeep-inflight-20261213165218
-        app.kubernetes.io/controller: chrome
-    - matchLabels:
-        k8s:io.kubernetes.pod.namespace: hermes-karakeep-inflight-20261213165218
-        app.kubernetes.io/controller: meilisearch
-    - matchLabels:
-        k8s:io.kubernetes.pod.namespace: kube-system
-        k8s-app: kube-dns
