@@ -90,7 +90,7 @@ spec:
                 memory: 512Mi
               limits:
                 memory: 2Gi
-        replicas: 1
+        replicas: 0
       chrome:
         containers:
           app:
