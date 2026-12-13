@@ -53,7 +53,10 @@ spec:
                 memory: 512Mi
               limits:
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
+        pod:
+          nodeSelector:
+            kubernetes.io/hostname: k8s-2
       chrome:
         containers:
           app:
@@ -80,24 +83,12 @@ spec:
                 memory: 512Mi
               limits:
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
       meilisearch:
         strategy: Recreate
         pod:
-          affinity:
-            podAffinity:
-              requiredDuringSchedulingIgnoredDuringExecution:
-              - labelSelector:
-                  matchExpressions:
-                  - key: app.kubernetes.io/name
-                    operator: In
-                    values:
-                    - karakeep
-                  - key: app.kubernetes.io/controller
-                    operator: In
-                    values:
-                    - karakeep
-                topologyKey: kubernetes.io/hostname
+          nodeSelector:
+            kubernetes.io/hostname: k8s-2
         containers:
           app:
             image:
@@ -118,7 +109,7 @@ spec:
                 cpu: 10m
               limits:
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -137,6 +128,9 @@ spec:
             app:
             - path: /data
               subPath: karakeep
+      engine:
+        existingClaim: recovery
+        advancedMounts:
           meilisearch:
             app:
             - path: /meili_data
