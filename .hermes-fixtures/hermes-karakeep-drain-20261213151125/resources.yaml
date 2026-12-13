@@ -1,0 +1,211 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: karakeep
+  namespace: hermes-karakeep-drain-20261213151125
+spec:
+  interval: 10s
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  install:
+    remediation:
+      retries: 0
+  upgrade:
+    remediation:
+      retries: 0
+      remediateLastFailure: false
+  values:
+    controllers:
+      karakeep:
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: ghcr.io/karakeep-app/karakeep
+              tag: 0.36.0
+            env:
+              BROWSER_WEB_URL: http://karakeep-chrome.hermes-karakeep-drain-20261213151125.svc.cluster.local:9222
+              CRAWLER_DOWNLOAD_BANNER_IMAGE: true
+              CRAWLER_ENABLE_ADBLOCKER: true
+              CRAWLER_STORE_SCREENSHOT: true
+              DISABLE_SIGNUPS: false
+              DATA_DIR: /data
+              MEILI_ADDR: http://karakeep-meilisearch.hermes-karakeep-drain-20261213151125.svc.cluster.local:7700
+              NEXTAUTH_URL: http://karakeep.hermes-karakeep-drain-20261213151125.svc.cluster.local:3000
+              DISABLE_NEW_RELEASE_CHECK: true
+              COREPACK_INTEGRITY_KEYS: 0
+              DISABLE_PASSWORD_AUTH: false
+              INFERENCE_ENABLE_AUTO_TAGGING: false
+              INFERENCE_ENABLE_AUTO_SUMMARIZATION: false
+            envFrom:
+            - secretRef:
+                name: karakeep-secret
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                    - node
+                    - -e
+                    - fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(2))
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 6
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                    - node
+                    - -e
+                    - fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(2))
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 6
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                    - node
+                    - -e
+                    - fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(2))
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+            resources:
+              requests:
+                cpu: 10m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+        replicas: 1
+      chrome:
+        containers:
+          app:
+            image:
+              repository: docker.io/zenika/alpine-chrome
+              tag: 124@sha256:eb3378c1ed0079f94db054a5fe1aaa790a254ec0d6bbc67eda052420d86a179d
+            command:
+            - chromium-browser
+            args:
+            - --headless
+            - --no-sandbox
+            - --disable-gpu
+            - --disable-dev-shm-usage
+            - --remote-debugging-address=0.0.0.0
+            - --remote-debugging-port=9222
+            - --hide-scrollbars
+            securityContext:
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+        replicas: 1
+      meilisearch:
+        strategy: Recreate
+        pod:
+          affinity:
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+              - labelSelector:
+                  matchExpressions:
+                  - key: app.kubernetes.io/name
+                    operator: In
+                    values:
+                    - karakeep
+                  - key: app.kubernetes.io/controller
+                    operator: In
+                    values:
+                    - karakeep
+                topologyKey: kubernetes.io/hostname
+        containers:
+          app:
+            image:
+              repository: docker.io/getmeili/meilisearch
+              tag: v1.59.0
+            args:
+            - /bin/meilisearch
+            - --upgrade-db
+            env:
+              MEILI_NO_ANALYTICS: true
+              MEILI_MASTER_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: karakeep-secret
+                    key: MEILI_MASTER_KEY
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 2Gi
+        replicas: 1
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      nodeSelector:
+        kubernetes.io/hostname: k8s-2
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 90
+    persistence:
+      data:
+        existingClaim: retained
+        advancedMounts:
+          karakeep:
+            app:
+            - path: /data
+              subPath: karakeep
+          meilisearch:
+            app:
+            - path: /meili_data
+              subPath: meilisearch
+    service:
+      app:
+        controller: karakeep
+        ports:
+          http:
+            port: 3000
+      chrome:
+        controller: chrome
+        ports:
+          http:
+            port: 9222
+      meilisearch:
+        controller: meilisearch
+        ports:
+          http:
+            port: 7700
+  timeout: 240s
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: fixture
+  namespace: hermes-karakeep-drain-20261213151125
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  sourcePVC: retained
+  paused: true
+  trigger:
+    schedule: 0 0 1 1 *
+  kopia:
+    repository: synthetic-not-configured
+    copyMethod: Snapshot
+    volumeSnapshotClassName: hermes-karakeep-drain-20261213151125
+    storageClassName: hermes-karakeep-drain-20261213151125
