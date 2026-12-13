@@ -50,3 +50,13 @@
         - trash_id: 1fef28c8c919f31cd86283b1baf527d4 # [French MULTi.VO] UHD Remux (2160p)
           reset_unmatched_scores:
             enabled: true
+
+      custom_formats:
+        # The guide's +500 is only a tie-breaker: a VO remux from a tier-01 group with
+        # DTS-HD MA (4950) outranks a MULTi remux (3500). 8000 is above the best score
+        # a VO release can reach (~7500), so MULTi always wins within a quality.
+        - trash_ids:
+            - 0542a48746585dc4444bbbb8a6bdf6ea # Language: Original + French
+          assign_scores_to:
+            - trash_id: 1fef28c8c919f31cd86283b1baf527d4 # [French MULTi.VO] UHD Remux (2160p)
+              score: 8000
