@@ -202,3 +202,25 @@ spec:
       volumeSource:
         persistentVolumeClaim:
           claimName: repository
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: karakeep-maintenance-admission
+  namespace: hermes-kk-chain-20261213191802
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: karakeep
+      app.kubernetes.io/controller: karakeep
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: hermes-kk-chain-20261213191802
+        app.kubernetes.io/controller: chrome
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: hermes-kk-chain-20261213191802
+        app.kubernetes.io/controller: meilisearch
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: kube-system
+        k8s-app: kube-dns
