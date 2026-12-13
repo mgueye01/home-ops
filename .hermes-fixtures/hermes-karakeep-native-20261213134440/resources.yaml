@@ -53,7 +53,7 @@ spec:
                 memory: 512Mi
               limits:
                 memory: 2Gi
-        replicas: 1
+        replicas: 0
         pod:
           nodeSelector:
             kubernetes.io/hostname: k8s-2
@@ -83,7 +83,7 @@ spec:
                 memory: 512Mi
               limits:
                 memory: 2Gi
-        replicas: 1
+        replicas: 0
       meilisearch:
         strategy: Recreate
         pod:
