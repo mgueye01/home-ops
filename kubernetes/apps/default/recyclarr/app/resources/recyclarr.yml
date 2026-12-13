@@ -43,7 +43,7 @@
         type: sqp-streaming
 
       quality_profiles:
-        # Order wanted: MULTi (VO + VF) > VO alone > VF alone, never another dub.
+        # Order wanted: MULTi (VO + VF) > VF alone > VO alone, never another dub.
         # No TRaSH French profile does that: they pin the profile language to Original
         # (rejects VF-only) or French (rejects VO-only), and Recyclarr cannot override
         # the language of a guide-backed profile. So this profile is declared by name:
@@ -52,7 +52,7 @@
         # Needs "Multi Languages" = Original + French on the Radarr indexer.
         - name: &fr "[French MULTi.VO] UHD Remux (2160p)"
           score_set: french-multi-vo
-          min_format_score: -20000 # lets VF-only in, see the language scores
+          min_format_score: -20000 # lets VO-only in, see the language scores
           reset_unmatched_scores:
             enabled: true
 
@@ -60,19 +60,19 @@
         # Language tiers. A release scores at most ~7500 from everything else, so
         # 10000 apart means a tier always beats the one below:
         #   MULTi      matches neither                    ->      0 and up
-        #   VO alone   matches "Not French"               -> -10000 and up
-        #   VF alone   matches "Not Original"             -> -20000 and up
+        #   VF alone   matches "Not Original"             -> -10000 and up
+        #   VO alone   matches "Not French"               -> -20000 and up
         #   other dub  matches both = -30000, below min_format_score -> rejected
         - trash_ids:
             - 533f782474f0819643c2ec0c1eeeb0ac # Language: Not French
           assign_scores_to:
             - name: *fr
-              score: -10000
+              score: -20000
         - trash_ids:
             - d6e9318c875905d6cfb5bee961afcea9 # Language: Not Original
           assign_scores_to:
             - name: *fr
-              score: -20000
+              score: -10000
 
         # Unwanted: far enough down to stay under min_format_score whatever else matches
         - trash_ids:
