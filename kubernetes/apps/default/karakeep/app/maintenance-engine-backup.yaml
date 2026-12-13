@@ -1,0 +1,31 @@
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: karakeep-engine
+  namespace: default
+spec:
+  kopia:
+    accessModes:
+    - ReadWriteOnce
+    cacheAccessModes:
+    - ReadWriteOnce
+    cacheCapacity: 5Gi
+    cacheStorageClassName: ceph-block
+    compression: zstd-fastest
+    contentCacheSizeLimitMB: 512
+    copyMethod: Snapshot
+    metadataCacheSizeLimitMB: 1024
+    moverSecurityContext:
+      fsGroup: 1000
+      runAsGroup: 1000
+      runAsUser: 1000
+    repository: karakeep-volsync-secret
+    retain:
+      daily: 7
+      hourly: 24
+    storageClassName: ceph-block
+    volumeSnapshotClassName: csi-ceph-blockpool
+  sourcePVC: karakeep-meili-4096-candidate
+  trigger:
+    schedule: 46 * * * *
+  paused: false

@@ -5,3 +5,4 @@ resources:
 - ./helmrelease.yaml
 - ./maintenance-admission.yaml
 - ./maintenance-storage.yaml
+- ./maintenance-engine-backup.yaml
