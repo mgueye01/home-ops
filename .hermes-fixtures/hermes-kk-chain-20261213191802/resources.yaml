@@ -160,53 +160,9 @@ metadata:
   namespace: hermes-kk-chain-20261213191802
 spec:
   sourcePVC: retained
-  paused: false
+  paused: true
   trigger:
-    manual: chain-resume-hermes-kk-chain-20261213191802
-  kopia:
-    repository: synthetic-repository
-    copyMethod: Snapshot
-    volumeSnapshotClassName: hermes-kk-chain-20261213191802
-    storageClassName: hermes-kk-chain-20261213191802
-    cacheCapacity: 256Mi
-    contentCacheSizeLimitMB: 32
-    metadataCacheSizeLimitMB: 64
-    moverSecurityContext:
-      runAsUser: 1000
-      runAsGroup: 1000
-      fsGroup: 1000
-    moverResources:
-      requests:
-        cpu: 20m
-        memory: 128Mi
-      limits:
-        cpu: 500m
-        memory: 512Mi
-    moverAffinity:
-      nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-          - matchExpressions:
-            - key: kubernetes.io/hostname
-              operator: In
-              values:
-              - k8s-2
-    moverVolumes:
-    - mountPath: repository
-      volumeSource:
-        persistentVolumeClaim:
-          claimName: repository
----
-apiVersion: volsync.backube/v1alpha1
-kind: ReplicationSource
-metadata:
-  name: engine
-  namespace: hermes-kk-chain-20261213191802
-spec:
-  sourcePVC: candidate
-  paused: false
-  trigger:
-    manual: chain-resume-hermes-kk-chain-20261213191802
+    manual: chain-paused-hermes-kk-chain-20261213191802
   kopia:
     repository: synthetic-repository
     copyMethod: Snapshot
