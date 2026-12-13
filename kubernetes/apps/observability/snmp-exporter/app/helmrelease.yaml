@@ -1,0 +1,54 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/source.toolkit.fluxcd.io/ocirepository_v1beta2.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: snmp-exporter
+spec:
+  interval: 1h
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: 9.21.1
+  url: oci://ghcr.io/prometheus-community/charts/prometheus-snmp-exporter
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: snmp-exporter
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: snmp-exporter
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    fullnameOverride: snmp-exporter
+    serviceMonitor:
+      enabled: true
+      params:
+        # Feeds the "Synology NAS Overview" and "Synology NAS Details" Grafana dashboards.
+        # SNMP v2c, community "public", enabled in DSM (Control Panel > Terminal & SNMP).
+        # The modules are the ones shipped in the exporter's default snmp.yml.
+        - name: nas
+          target: nas.g-eye.tech
+          module:
+            - synology
+            - if_mib
+            - system
+            - ucd_system_stats
+            - ucd_memory
+            - ucd_la_table
+          auth:
+            - public_v2
+          interval: 1m
+          scrapeTimeout: 30s
