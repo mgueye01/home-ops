@@ -48,18 +48,30 @@ spec:
               - secretRef:
                   name: sabnzbd-secret
             probes:
-              liveness: &probes
+              # Liveness is deliberately lax: while SABnzbd moves a large job to the NAS
+              # its API can stop answering for minutes. Being restarted then throws the
+              # copy away and starts it again from zero. Restart only after 15 minutes
+              # without an answer (90 x 10 s).
+              liveness:
                 enabled: true
                 custom: true
                 spec:
-                  httpGet:
+                  httpGet: &probeHttpGet
                     path: /api?mode=version
                     port: *port
                   initialDelaySeconds: 0
                   periodSeconds: 10
+                  timeoutSeconds: 10
+                  failureThreshold: 90
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: *probeHttpGet
+                  initialDelaySeconds: 0
+                  periodSeconds: 10
                   timeoutSeconds: 1
                   failureThreshold: 3
-              readiness: *probes
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
