@@ -203,6 +203,56 @@ spec:
         persistentVolumeClaim:
           claimName: repository
 ---
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: stopped
+  namespace: hermes-kk-chain-20261213191802
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  volumeSnapshotClassName: hermes-kk-chain-20261213191802
+  source:
+    persistentVolumeClaimName: retained
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: candidate
+  namespace: hermes-kk-chain-20261213191802
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: hermes-kk-chain-20261213191802
+  resources:
+    requests:
+      storage: 1Gi
+  dataSource:
+    apiGroup: snapshot.storage.k8s.io
+    kind: VolumeSnapshot
+    name: stopped
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: recovery
+  namespace: hermes-kk-chain-20261213191802
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: hermes-kk-chain-20261213191802
+  resources:
+    requests:
+      storage: 1Gi
+  dataSource:
+    apiGroup: snapshot.storage.k8s.io
+    kind: VolumeSnapshot
+    name: stopped
+---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
