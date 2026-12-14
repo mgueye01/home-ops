@@ -1,5 +1,12 @@
 # Open WebUI staged upgrade: first-stop parent (DRAFT)
 
+> **Status: completed 2026-12-14.** #4152 (stop + fence) then #4101 (v0.14.0) were
+> merged, v0.14.0 was started privately behind the fence, then reopened. Simplified
+> against the plan below: no candidate PVC clone; the original PVC was migrated in
+> place after a full `/data` tar copy and a Retain VolumeSnapshot
+> (`default/open-webui-pre-v0140-20261214`) taken while stopped. Rollback = restore
+> that snapshot into the `open-webui` PVC and pin v0.13.5. Kept as a record.
+
 Related image update: #4101 (v0.13.5 to v0.14.0). This PR is only the first
 maintenance parent. It changes no image or PVC and does not migrate any data.
 Merging it intentionally makes Open WebUI unavailable. Keep draft until the

@@ -15,13 +15,14 @@ spec:
   upgrade:
     cleanupOnFail: true
     remediation:
-      retries: 0
-      remediateLastFailure: false
+      strategy: rollback
+      retries: 3
   values:
     controllers:
       open-webui:
         strategy: Recreate
-        replicas: 1
+        annotations:
+          reloader.stakater.com/auto: "true"
         containers:
           app:
             image:
@@ -46,27 +47,14 @@ spec:
                 enabled: true
                 custom: true
                 spec:
-                  exec:
-                    command:
-                      - python
-                      - -c
-                      - "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2); assert r.status==200"
+                  httpGet:
+                    path: /health
+                    port: *port
+                  initialDelaySeconds: 0
                   periodSeconds: 10
-                  timeoutSeconds: 3
+                  timeoutSeconds: 1
                   failureThreshold: 3
               readiness: *probes
-              startup:
-                enabled: true
-                custom: true
-                spec:
-                  exec:
-                    command:
-                      - python
-                      - -c
-                      - "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2); assert r.status==200"
-                  periodSeconds: 10
-                  timeoutSeconds: 3
-                  failureThreshold: 90
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false
@@ -92,7 +80,6 @@ spec:
             port: *port
     route:
       app:
-        enabled: false
         annotations:
           gatus.home-operations.com/enabled: "true"
           gatus.home-operations.com/endpoint: |-
