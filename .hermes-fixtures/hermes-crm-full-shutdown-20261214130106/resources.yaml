@@ -114,7 +114,7 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
       twenty-worker:
         containers:
           app:
@@ -186,7 +186,7 @@ spec:
             runAsUser: 1001
             runAsGroup: 1001
             runAsNonRoot: true
-        replicas: 0
+        replicas: 1
     service:
       app:
         controller: twenty
@@ -322,7 +322,7 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
       lelabo-crm-worker:
         pod:
           securityContext:
@@ -394,7 +394,7 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
     service:
       app:
         controller: lelabo-crm
