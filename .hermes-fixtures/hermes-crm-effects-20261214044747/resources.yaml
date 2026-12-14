@@ -29,18 +29,18 @@ spec:
           app:
             image:
               repository: twentycrm/twenty
-              tag: v2.65.1
+              tag: v2.71.0
             env:
               NODE_PORT: 3000
               SERVER_URL: http://127.0.0.1:3000
-              PG_DATABASE_URL: postgres://postgres@10.43.27.113:5432/twenty_retained
-              REDIS_URL: redis://10.43.41.61:6379/0
+              PG_DATABASE_URL: postgres://postgres@10.43.27.113:5432/twenty_candidate
+              REDIS_URL: redis://10.43.41.61:6379/2
               REDIS_QUEUE_PREFIX: hermes-proof
               APP_SECRET: private-synthetic-fixture-only
               STORAGE_TYPE: s3
               STORAGE_S3_ENDPOINT: http://10.43.46.146:9000
               STORAGE_S3_REGION: us-east-1
-              STORAGE_S3_NAME: twenty-retained
+              STORAGE_S3_NAME: twenty-candidate
               STORAGE_S3_ACCESS_KEY_ID: fixture
               STORAGE_S3_SECRET_ACCESS_KEY: fixture-not-production
               STORAGE_S3_FORCE_PATH_STYLE: 'true'
@@ -53,7 +53,7 @@ spec:
               NODE_OPTIONS: --max-old-space-size=1536 --require=/fixture-probe/orm-probe.cjs
               CACHE_STORAGE_TYPE: redis
               MESSAGE_QUEUE_TYPE: bull-mq
-              FIXTURE_STAGE: retained-v2.65.1
+              FIXTURE_STAGE: candidate-v2.71.0
               BASELINE_ATTACHMENT:
                 valueFrom:
                   configMapKeyRef:
@@ -106,13 +106,13 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
       twenty-worker:
         containers:
           app:
             image:
               repository: twentycrm/twenty
-              tag: v2.65.1
+              tag: v2.71.0
             command:
             - /bin/sh
             - -ec
@@ -126,14 +126,14 @@ spec:
             env:
               NODE_PORT: 3000
               SERVER_URL: http://127.0.0.1:3000
-              PG_DATABASE_URL: postgres://postgres@10.43.27.113:5432/twenty_retained
-              REDIS_URL: redis://10.43.41.61:6379/0
+              PG_DATABASE_URL: postgres://postgres@10.43.27.113:5432/twenty_candidate
+              REDIS_URL: redis://10.43.41.61:6379/2
               REDIS_QUEUE_PREFIX: hermes-proof
               APP_SECRET: private-synthetic-fixture-only
               STORAGE_TYPE: s3
               STORAGE_S3_ENDPOINT: http://10.43.46.146:9000
               STORAGE_S3_REGION: us-east-1
-              STORAGE_S3_NAME: twenty-retained
+              STORAGE_S3_NAME: twenty-candidate
               STORAGE_S3_ACCESS_KEY_ID: fixture
               STORAGE_S3_SECRET_ACCESS_KEY: fixture-not-production
               STORAGE_S3_FORCE_PATH_STYLE: 'true'
@@ -146,7 +146,7 @@ spec:
               NODE_OPTIONS: --max-old-space-size=1536
               CACHE_STORAGE_TYPE: redis
               MESSAGE_QUEUE_TYPE: bull-mq
-              FIXTURE_STAGE: retained-v2.65.1
+              FIXTURE_STAGE: candidate-v2.71.0
               BASELINE_ATTACHMENT:
                 valueFrom:
                   configMapKeyRef:
@@ -170,7 +170,7 @@ spec:
             runAsUser: 1001
             runAsGroup: 1001
             runAsNonRoot: true
-        replicas: 0
+        replicas: 1
     service:
       app:
         controller: twenty
@@ -220,18 +220,18 @@ spec:
           app:
             image:
               repository: twentycrm/twenty
-              tag: v2.65.1
+              tag: v2.71.0
             env:
               NODE_PORT: 3000
               SERVER_URL: http://127.0.0.1:3000
-              PG_DATABASE_URL: postgres://postgres@10.43.27.113:5432/lelabo_crm_retained
-              REDIS_URL: redis://10.43.163.114:6379/1
+              PG_DATABASE_URL: postgres://postgres@10.43.27.113:5432/lelabo_crm_candidate
+              REDIS_URL: redis://10.43.163.114:6379/3
               REDIS_QUEUE_PREFIX: hermes-proof
               APP_SECRET: private-synthetic-fixture-only
               STORAGE_TYPE: s3
               STORAGE_S3_ENDPOINT: http://10.43.46.146:9000
               STORAGE_S3_REGION: us-east-1
-              STORAGE_S3_NAME: lelabo-crm-retained
+              STORAGE_S3_NAME: lelabo-crm-candidate
               STORAGE_S3_ACCESS_KEY_ID: fixture
               STORAGE_S3_SECRET_ACCESS_KEY: fixture-not-production
               STORAGE_S3_FORCE_PATH_STYLE: 'true'
@@ -244,7 +244,7 @@ spec:
               NODE_OPTIONS: --max-old-space-size=1536 --require=/fixture-probe/orm-probe.cjs
               CACHE_STORAGE_TYPE: redis
               MESSAGE_QUEUE_TYPE: bull-mq
-              FIXTURE_STAGE: retained-v2.65.1
+              FIXTURE_STAGE: candidate-v2.71.0
               BASELINE_ATTACHMENT:
                 valueFrom:
                   configMapKeyRef:
@@ -297,7 +297,7 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
       lelabo-crm-worker:
         pod:
           securityContext:
@@ -308,7 +308,7 @@ spec:
           app:
             image:
               repository: twentycrm/twenty
-              tag: v2.65.1
+              tag: v2.71.0
             command:
             - /bin/sh
             - -ec
@@ -322,14 +322,14 @@ spec:
             env:
               NODE_PORT: 3000
               SERVER_URL: http://127.0.0.1:3000
-              PG_DATABASE_URL: postgres://postgres@10.43.27.113:5432/lelabo_crm_retained
-              REDIS_URL: redis://10.43.163.114:6379/1
+              PG_DATABASE_URL: postgres://postgres@10.43.27.113:5432/lelabo_crm_candidate
+              REDIS_URL: redis://10.43.163.114:6379/3
               REDIS_QUEUE_PREFIX: hermes-proof
               APP_SECRET: private-synthetic-fixture-only
               STORAGE_TYPE: s3
               STORAGE_S3_ENDPOINT: http://10.43.46.146:9000
               STORAGE_S3_REGION: us-east-1
-              STORAGE_S3_NAME: lelabo-crm-retained
+              STORAGE_S3_NAME: lelabo-crm-candidate
               STORAGE_S3_ACCESS_KEY_ID: fixture
               STORAGE_S3_SECRET_ACCESS_KEY: fixture-not-production
               STORAGE_S3_FORCE_PATH_STYLE: 'true'
@@ -342,7 +342,7 @@ spec:
               NODE_OPTIONS: --max-old-space-size=1536
               CACHE_STORAGE_TYPE: redis
               MESSAGE_QUEUE_TYPE: bull-mq
-              FIXTURE_STAGE: retained-v2.65.1
+              FIXTURE_STAGE: candidate-v2.71.0
               BASELINE_ATTACHMENT:
                 valueFrom:
                   configMapKeyRef:
@@ -361,7 +361,7 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
     service:
       app:
         controller: lelabo-crm
