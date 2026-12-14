@@ -62,11 +62,6 @@ spec:
               CACHE_STORAGE_TYPE: redis
               MESSAGE_QUEUE_TYPE: bull-mq
               FIXTURE_STAGE: retained-v2.65.1
-              BASELINE_ATTACHMENT:
-                valueFrom:
-                  configMapKeyRef:
-                    name: twenty-attachment-reference
-                    key: attachment
             probes:
               liveness:
                 enabled: true
@@ -114,7 +109,7 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
       twenty-worker:
         containers:
           app:
@@ -163,11 +158,6 @@ spec:
               CACHE_STORAGE_TYPE: redis
               MESSAGE_QUEUE_TYPE: bull-mq
               FIXTURE_STAGE: retained-v2.65.1
-              BASELINE_ATTACHMENT:
-                valueFrom:
-                  configMapKeyRef:
-                    name: twenty-attachment-reference
-                    key: attachment
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false
@@ -186,7 +176,7 @@ spec:
             runAsUser: 1001
             runAsGroup: 1001
             runAsNonRoot: true
-        replicas: 0
+        replicas: 1
     service:
       app:
         controller: twenty
@@ -270,11 +260,6 @@ spec:
               CACHE_STORAGE_TYPE: redis
               MESSAGE_QUEUE_TYPE: bull-mq
               FIXTURE_STAGE: retained-v2.65.1
-              BASELINE_ATTACHMENT:
-                valueFrom:
-                  configMapKeyRef:
-                    name: lelabo-crm-attachment-reference
-                    key: attachment
             probes:
               liveness:
                 enabled: true
@@ -322,7 +307,7 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
       lelabo-crm-worker:
         pod:
           securityContext:
@@ -376,11 +361,6 @@ spec:
               CACHE_STORAGE_TYPE: redis
               MESSAGE_QUEUE_TYPE: bull-mq
               FIXTURE_STAGE: retained-v2.65.1
-              BASELINE_ATTACHMENT:
-                valueFrom:
-                  configMapKeyRef:
-                    name: lelabo-crm-attachment-reference
-                    key: attachment
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false
@@ -394,7 +374,7 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
     service:
       app:
         controller: lelabo-crm
