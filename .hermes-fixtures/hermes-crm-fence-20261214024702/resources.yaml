@@ -29,18 +29,18 @@ spec:
           app:
             image:
               repository: twentycrm/twenty
-              tag: v2.65.1
+              tag: v2.71.0
             env:
               NODE_PORT: 3000
               SERVER_URL: http://twenty.hermes-crm-fence-20261214024702.svc.cluster.local:3000
-              PG_DATABASE_URL: postgres://postgres@pg:5432/twenty_retained
-              REDIS_URL: redis://redis:6379/0
+              PG_DATABASE_URL: postgres://postgres@pg:5432/twenty_candidate
+              REDIS_URL: redis://redis:6379/2
               REDIS_QUEUE_PREFIX: hermes-proof
               APP_SECRET: private-synthetic-fixture-only
               STORAGE_TYPE: s3
               STORAGE_S3_ENDPOINT: http://s3:9000
               STORAGE_S3_REGION: us-east-1
-              STORAGE_S3_NAME: twenty-retained
+              STORAGE_S3_NAME: twenty-candidate
               STORAGE_S3_ACCESS_KEY_ID: fixture
               STORAGE_S3_SECRET_ACCESS_KEY: fixture-not-production
               STORAGE_S3_FORCE_PATH_STYLE: 'true'
@@ -100,13 +100,13 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
       twenty-worker:
         containers:
           app:
             image:
               repository: twentycrm/twenty
-              tag: v2.65.1
+              tag: v2.71.0
             command:
             - /bin/sh
             - -ec
@@ -120,14 +120,14 @@ spec:
             env:
               NODE_PORT: 3000
               SERVER_URL: http://twenty.hermes-crm-fence-20261214024702.svc.cluster.local:3000
-              PG_DATABASE_URL: postgres://postgres@pg:5432/twenty_retained
-              REDIS_URL: redis://redis:6379/0
+              PG_DATABASE_URL: postgres://postgres@pg:5432/twenty_candidate
+              REDIS_URL: redis://redis:6379/2
               REDIS_QUEUE_PREFIX: hermes-proof
               APP_SECRET: private-synthetic-fixture-only
               STORAGE_TYPE: s3
               STORAGE_S3_ENDPOINT: http://s3:9000
               STORAGE_S3_REGION: us-east-1
-              STORAGE_S3_NAME: twenty-retained
+              STORAGE_S3_NAME: twenty-candidate
               STORAGE_S3_ACCESS_KEY_ID: fixture
               STORAGE_S3_SECRET_ACCESS_KEY: fixture-not-production
               STORAGE_S3_FORCE_PATH_STYLE: 'true'
@@ -158,7 +158,7 @@ spec:
             runAsUser: 1001
             runAsGroup: 1001
             runAsNonRoot: true
-        replicas: 0
+        replicas: 1
     service:
       app:
         controller: twenty
@@ -216,18 +216,18 @@ spec:
           app:
             image:
               repository: twentycrm/twenty
-              tag: v2.65.1
+              tag: v2.71.0
             env:
               NODE_PORT: 3000
               SERVER_URL: http://lelabo-crm.hermes-crm-fence-20261214024702.svc.cluster.local:3000
-              PG_DATABASE_URL: postgres://postgres@pg:5432/lelabo_crm_retained
-              REDIS_URL: redis://redis:6379/1
+              PG_DATABASE_URL: postgres://postgres@pg:5432/lelabo_crm_candidate
+              REDIS_URL: redis://redis:6379/3
               REDIS_QUEUE_PREFIX: hermes-proof
               APP_SECRET: private-synthetic-fixture-only
               STORAGE_TYPE: s3
               STORAGE_S3_ENDPOINT: http://s3:9000
               STORAGE_S3_REGION: us-east-1
-              STORAGE_S3_NAME: lelabo-crm-retained
+              STORAGE_S3_NAME: lelabo-crm-candidate
               STORAGE_S3_ACCESS_KEY_ID: fixture
               STORAGE_S3_SECRET_ACCESS_KEY: fixture-not-production
               STORAGE_S3_FORCE_PATH_STYLE: 'true'
@@ -287,7 +287,7 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
       lelabo-crm-worker:
         pod:
           securityContext:
@@ -298,7 +298,7 @@ spec:
           app:
             image:
               repository: twentycrm/twenty
-              tag: v2.65.1
+              tag: v2.71.0
             command:
             - /bin/sh
             - -ec
@@ -312,14 +312,14 @@ spec:
             env:
               NODE_PORT: 3000
               SERVER_URL: http://lelabo-crm.hermes-crm-fence-20261214024702.svc.cluster.local:3000
-              PG_DATABASE_URL: postgres://postgres@pg:5432/lelabo_crm_retained
-              REDIS_URL: redis://redis:6379/1
+              PG_DATABASE_URL: postgres://postgres@pg:5432/lelabo_crm_candidate
+              REDIS_URL: redis://redis:6379/3
               REDIS_QUEUE_PREFIX: hermes-proof
               APP_SECRET: private-synthetic-fixture-only
               STORAGE_TYPE: s3
               STORAGE_S3_ENDPOINT: http://s3:9000
               STORAGE_S3_REGION: us-east-1
-              STORAGE_S3_NAME: lelabo-crm-retained
+              STORAGE_S3_NAME: lelabo-crm-candidate
               STORAGE_S3_ACCESS_KEY_ID: fixture
               STORAGE_S3_SECRET_ACCESS_KEY: fixture-not-production
               STORAGE_S3_FORCE_PATH_STYLE: 'true'
@@ -345,7 +345,7 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
     service:
       app:
         controller: lelabo-crm
