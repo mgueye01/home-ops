@@ -276,6 +276,37 @@ spec:
       inputName: DS_PROMETHEUS
   url: https://grafana.com/api/dashboards/22604/revisions/2/download
 ---
+# Synology NAS Details Dashboard
+# grafana.com 14284, edited in Grafana before it moved to Git (°C, one NAS), so the
+# JSON is kept in ./dashboards rather than pulled from grafana.com. Fed by snmp-exporter.
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: synology-nas-details
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  configMapRef:
+    name: grafana-dashboard-synology-nas-details
+    key: synology-nas-details.json
+---
+# Synology NAS Overview Dashboard
+# grafana.com 14364, same as above.
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: synology-nas-overview
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  configMapRef:
+    name: grafana-dashboard-synology-nas-overview
+    key: synology-nas-overview.json
+---
 # UniFi Client Insights Dashboard
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard

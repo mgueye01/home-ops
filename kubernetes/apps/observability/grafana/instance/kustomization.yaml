@@ -10,3 +10,14 @@ resources:
   - ./grafanadashboards-victorialogs.yaml
   - ./httproute.yaml
   - ./servicemonitor.yaml
+configMapGenerator:
+  - name: grafana-dashboard-synology-nas-details
+    files:
+      - ./dashboards/synology-nas-details.json
+  - name: grafana-dashboard-synology-nas-overview
+    files:
+      - ./dashboards/synology-nas-overview.json
+generatorOptions:
+  disableNameSuffixHash: true
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
