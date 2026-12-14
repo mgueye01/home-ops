@@ -54,6 +54,10 @@ spec:
               CACHE_STORAGE_TYPE: redis
               MESSAGE_QUEUE_TYPE: bull-mq
               FIXTURE_STAGE: retained-v2.65.1
+              BASELINE_ATTACHMENT: '{"id": "4c55e87b-f20a-47d1-b467-40683e38828a",
+                "path": "email-attachment/4c55e87b-f20a-47d1-b467-40683e38828a.txt",
+                "size": 45, "url": "http://127.0.0.1:3000/file/email-attachment/4c55e87b-f20a-47d1-b467-40683e38828a?token=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Ijg0MGY2ODM4LWFkMDYtNGNjMy04YmMxLWQwYjJkODBhMzc2ZiJ9.eyJ3b3Jrc3BhY2VJZCI6IjNiNjc3YjQ4LTE4ZmEtNGViYy1hM2JkLTQxNmM4ODZhN2IzMSIsImZpbGVJZCI6IjRjNTVlODdiLWYyMGEtNDdkMS1iNDY3LTQwNjgzZTM4ODI4YSIsInN1YiI6IjNiNjc3YjQ4LTE4ZmEtNGViYy1hM2JkLTQxNmM4ODZhN2IzMSIsInR5cGUiOiJGSUxFIiwiaWF0IjoxNzk3MjIzMDY2LCJleHAiOjE3OTczMDk0NjZ9.vh9mSRbXDp-zCloy_k0s7tedcCGAt9gKEFFD0odDsScP0iwDKUfv6LfvqfnY-qtT-eVqRTj0x88Xq6WtBMMdbA",
+                "content": "SGVybWVzIHN5bnRoZXRpYyBhdHRhY2htZW50IHJldGFpbmVkLXYyLjY1LjEK"}'
             probes:
               liveness:
                 enabled: true
@@ -101,7 +105,7 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 1
+        replicas: 0
       twenty-worker:
         containers:
           app:
@@ -142,6 +146,10 @@ spec:
               CACHE_STORAGE_TYPE: redis
               MESSAGE_QUEUE_TYPE: bull-mq
               FIXTURE_STAGE: retained-v2.65.1
+              BASELINE_ATTACHMENT: '{"id": "4c55e87b-f20a-47d1-b467-40683e38828a",
+                "path": "email-attachment/4c55e87b-f20a-47d1-b467-40683e38828a.txt",
+                "size": 45, "url": "http://127.0.0.1:3000/file/email-attachment/4c55e87b-f20a-47d1-b467-40683e38828a?token=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Ijg0MGY2ODM4LWFkMDYtNGNjMy04YmMxLWQwYjJkODBhMzc2ZiJ9.eyJ3b3Jrc3BhY2VJZCI6IjNiNjc3YjQ4LTE4ZmEtNGViYy1hM2JkLTQxNmM4ODZhN2IzMSIsImZpbGVJZCI6IjRjNTVlODdiLWYyMGEtNDdkMS1iNDY3LTQwNjgzZTM4ODI4YSIsInN1YiI6IjNiNjc3YjQ4LTE4ZmEtNGViYy1hM2JkLTQxNmM4ODZhN2IzMSIsInR5cGUiOiJGSUxFIiwiaWF0IjoxNzk3MjIzMDY2LCJleHAiOjE3OTczMDk0NjZ9.vh9mSRbXDp-zCloy_k0s7tedcCGAt9gKEFFD0odDsScP0iwDKUfv6LfvqfnY-qtT-eVqRTj0x88Xq6WtBMMdbA",
+                "content": "SGVybWVzIHN5bnRoZXRpYyBhdHRhY2htZW50IHJldGFpbmVkLXYyLjY1LjEK"}'
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false
@@ -160,7 +168,7 @@ spec:
             runAsUser: 1001
             runAsGroup: 1001
             runAsNonRoot: true
-        replicas: 1
+        replicas: 0
     service:
       app:
         controller: twenty
@@ -235,6 +243,10 @@ spec:
               CACHE_STORAGE_TYPE: redis
               MESSAGE_QUEUE_TYPE: bull-mq
               FIXTURE_STAGE: retained-v2.65.1
+              BASELINE_ATTACHMENT: '{"id": "cc3c0097-4106-4cbd-90bd-fd648d5dc75c",
+                "path": "email-attachment/cc3c0097-4106-4cbd-90bd-fd648d5dc75c.txt",
+                "size": 45, "url": "http://127.0.0.1:3000/file/email-attachment/cc3c0097-4106-4cbd-90bd-fd648d5dc75c?token=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImM1ZmE5M2FhLTkyZTMtNDFlZS04YWIxLTM5NWEzMWE2MjQ1NSJ9.eyJ3b3Jrc3BhY2VJZCI6ImQ1MGE0NDQ4LWZhYzEtNGU3Ni1hYTkxLTlkNTJiZTQ5MWViNiIsImZpbGVJZCI6ImNjM2MwMDk3LTQxMDYtNGNiZC05MGJkLWZkNjQ4ZDVkYzc1YyIsInN1YiI6ImQ1MGE0NDQ4LWZhYzEtNGU3Ni1hYTkxLTlkNTJiZTQ5MWViNiIsInR5cGUiOiJGSUxFIiwiaWF0IjoxNzk3MjIzMDY2LCJleHAiOjE3OTczMDk0NjZ9.ZcYhhUYcWijGB6dYe5vG6VQSxTDa4pkvKz87xpr-2USfkjjLJ95XvVEDvvKi3Trk7B3i3y84V2LyjKmFAkDbfg",
+                "content": "SGVybWVzIHN5bnRoZXRpYyBhdHRhY2htZW50IHJldGFpbmVkLXYyLjY1LjEK"}'
             probes:
               liveness:
                 enabled: true
@@ -282,7 +294,7 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 1
+        replicas: 0
       lelabo-crm-worker:
         pod:
           securityContext:
@@ -328,6 +340,10 @@ spec:
               CACHE_STORAGE_TYPE: redis
               MESSAGE_QUEUE_TYPE: bull-mq
               FIXTURE_STAGE: retained-v2.65.1
+              BASELINE_ATTACHMENT: '{"id": "cc3c0097-4106-4cbd-90bd-fd648d5dc75c",
+                "path": "email-attachment/cc3c0097-4106-4cbd-90bd-fd648d5dc75c.txt",
+                "size": 45, "url": "http://127.0.0.1:3000/file/email-attachment/cc3c0097-4106-4cbd-90bd-fd648d5dc75c?token=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImM1ZmE5M2FhLTkyZTMtNDFlZS04YWIxLTM5NWEzMWE2MjQ1NSJ9.eyJ3b3Jrc3BhY2VJZCI6ImQ1MGE0NDQ4LWZhYzEtNGU3Ni1hYTkxLTlkNTJiZTQ5MWViNiIsImZpbGVJZCI6ImNjM2MwMDk3LTQxMDYtNGNiZC05MGJkLWZkNjQ4ZDVkYzc1YyIsInN1YiI6ImQ1MGE0NDQ4LWZhYzEtNGU3Ni1hYTkxLTlkNTJiZTQ5MWViNiIsInR5cGUiOiJGSUxFIiwiaWF0IjoxNzk3MjIzMDY2LCJleHAiOjE3OTczMDk0NjZ9.ZcYhhUYcWijGB6dYe5vG6VQSxTDa4pkvKz87xpr-2USfkjjLJ95XvVEDvvKi3Trk7B3i3y84V2LyjKmFAkDbfg",
+                "content": "SGVybWVzIHN5bnRoZXRpYyBhdHRhY2htZW50IHJldGFpbmVkLXYyLjY1LjEK"}'
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false
@@ -341,7 +357,7 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 2Gi
-        replicas: 1
+        replicas: 0
     service:
       app:
         controller: lelabo-crm
