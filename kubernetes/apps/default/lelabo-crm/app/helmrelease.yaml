@@ -42,7 +42,7 @@ spec:
           app:
             image:
               repository: twentycrm/twenty
-              tag: v2.71.0
+              tag: v2.72.0
             env:
               NODE_PORT: &port 3000
               SERVER_URL: "https://lelabo-crm.g-eye.io"
@@ -139,7 +139,7 @@ spec:
           app:
             image:
               repository: twentycrm/twenty
-              tag: v2.71.0
+              tag: v2.72.0
             # Capture upgrade-aware ORM metadata only after server migrations finish.
             command: ["/bin/sh", "-ec"]
             args:
