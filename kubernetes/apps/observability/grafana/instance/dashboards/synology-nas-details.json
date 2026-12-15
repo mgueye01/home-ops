@@ -195,7 +195,7 @@
               },
               {
                 "id": "unit",
-                "value": "fahrenheit"
+                "value": "celsius"
               },
               {
                 "id": "custom.cellOptions",
@@ -206,7 +206,7 @@
               },
               {
                 "id": "max",
-                "value": 140
+                "value": 60
               },
               {
                 "id": "color",
@@ -225,11 +225,11 @@
                     },
                     {
                       "color": "yellow",
-                      "value": 100
+                      "value": 38
                     },
                     {
                       "color": "dark-red",
-                      "value": 135
+                      "value": 57
                     }
                   ]
                 }
@@ -414,7 +414,7 @@
             "uid": "prometheus"
           },
           "exemplar": true,
-          "expr": "(temperature{job=~'$JobName',instance=~'$Device'}*9/5)+32",
+          "expr": "temperature{job=~'$JobName',instance=~'$Device'}",
           "format": "table",
           "instant": true,
           "interval": "",
@@ -4036,7 +4036,7 @@
           },
           "decimals": 0,
           "mappings": [],
-          "max": 140,
+          "max": 60,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -4046,11 +4046,11 @@
               },
               {
                 "color": "dark-yellow",
-                "value": 100
+                "value": 38
               },
               {
                 "color": "dark-red",
-                "value": 138
+                "value": 59
               }
             ]
           },
@@ -4097,11 +4097,11 @@
               },
               {
                 "id": "max",
-                "value": 140
+                "value": 60
               },
               {
                 "id": "unit",
-                "value": "fahrenheit"
+                "value": "celsius"
               }
             ]
           },
@@ -4233,7 +4233,7 @@
             "uid": "prometheus"
           },
           "exemplar": true,
-          "expr": "(diskTemperature{job=~'$JobName',instance=~'$Device'}*9/5)+32",
+          "expr": "diskTemperature{job=~'$JobName',instance=~'$Device'}",
           "format": "table",
           "instant": true,
           "interval": "",
