@@ -4,3 +4,4 @@ resources:
 - ./externalsecret.yaml
 - ./helmrelease.yaml
 - ./maintenance-admission.yaml
+- ./maintenance-storage.yaml
