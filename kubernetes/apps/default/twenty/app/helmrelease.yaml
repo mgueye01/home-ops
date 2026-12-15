@@ -24,6 +24,8 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
+          # Native HTTP drain allows 60s before recorder flush and Nest shutdown.
+          terminationGracePeriodSeconds: 90
           securityContext:
             runAsUser: 1001
             runAsGroup: 1001
