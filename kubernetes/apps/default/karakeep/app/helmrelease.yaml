@@ -137,7 +137,7 @@ spec:
         - backendRefs:
           - identifier: app
             port: 3000
-        enabled: false
+        enabled: true
     persistence:
       data:
         existingClaim: karakeep
