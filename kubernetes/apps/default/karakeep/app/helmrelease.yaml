@@ -55,6 +55,9 @@ spec:
               limits:
                 memory: 2Gi
         replicas: 0
+        pod:
+          nodeSelector:
+            kubernetes.io/hostname: k8s-2
       chrome:
         annotations:
           reloader.stakater.com/auto: 'true'
@@ -89,25 +92,13 @@ spec:
         annotations:
           reloader.stakater.com/auto: 'true'
         pod:
-          affinity:
-            podAffinity:
-              requiredDuringSchedulingIgnoredDuringExecution:
-              - labelSelector:
-                  matchExpressions:
-                  - key: app.kubernetes.io/name
-                    operator: In
-                    values:
-                    - karakeep
-                  - key: app.kubernetes.io/controller
-                    operator: In
-                    values:
-                    - karakeep
-                topologyKey: kubernetes.io/hostname
+          nodeSelector:
+            kubernetes.io/hostname: k8s-2
         containers:
           app:
             image:
               repository: docker.io/getmeili/meilisearch
-              tag: v1.59.0
+              tag: v1.60.1
             args:
             - /bin/meilisearch
             - --upgrade-db
@@ -155,6 +146,9 @@ spec:
             app:
             - path: /data
               subPath: karakeep
+      engine:
+        existingClaim: karakeep-meili-4096-candidate
+        advancedMounts:
           meilisearch:
             app:
             - path: /meili_data
