@@ -72,6 +72,8 @@ spec:
               # Community nodes: reconciled at every startup (installed into ~/.n8n/nodes on the PVC).
               # The UI page is read-only while this is on; packages not listed get uninstalled.
               N8N_COMMUNITY_PACKAGES_MANAGED_BY_ENV: true
+              # The env reconciler compares against the DB only; this restores files missing on disk.
+              N8N_REINSTALL_MISSING_PACKAGES: true
               N8N_COMMUNITY_PACKAGES: >-
                 [{"name":"n8n-nodes-mcp","version":"0.1.17","checksum":"sha512-a+UG95UtxQHkFb33Q6cLEhobiegqvfvVsk6XZL8nx+KRUZ5G6OKpsF3ua03DKvSl6daeDxd+TEuu7IEjkMYnTQ=="},
                 {"name":"n8n-nodes-elevenlabs","version":"0.0.6","checksum":"sha512-F44Z5zeHzuEGMpDtkK7vriRih7l7TewHqBhCG5kuHXUDNta+v5BNLW8Dfx/tpOagUgEzIBmToa/2DjArg7ZBzQ=="}]
