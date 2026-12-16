@@ -39,6 +39,9 @@ spec:
                 sabnzbd.default.svc.cluster.local,
                 sab.g-eye.io,
                 sabnzbd.g-eye.io
+              # 5.2.0 refuses any request carrying X-Forwarded-For (Envoy adds it) unless
+              # this is on. With xff_trusted_hosts empty it trusts the private ranges.
+              SABNZBD__VERIFY_XFF_HEADER: "1"
               CROSS_SEED_ENABLED: false
               CROSS_SEED_HOST: cross-seed.default.svc.cluster.local
               CROSS_SEED_PORT: 80
