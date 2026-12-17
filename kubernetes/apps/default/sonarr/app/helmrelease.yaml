@@ -36,6 +36,9 @@ spec:
               SONARR__LOG__DBENABLED: "False"
               SONARR__LOG__LEVEL: info
               SONARR__SERVER__PORT: &port 80
+              # Host filtering (Sonarr 5): the gateway name plus every DNS form of the Service
+              # (bazarr/seerr use "sonarr", recyclarr/homepage the FQDN). localhost is always allowed.
+              SONARR__SERVER__ALLOWEDHOSTS: sonarr.g-eye.io,sonarr,sonarr.default,sonarr.default.svc,sonarr.default.svc.cluster.local
               SONARR__UPDATE__BRANCH: develop
               TZ: Europe/Paris
             envFrom:
@@ -49,6 +52,10 @@ spec:
                   httpGet:
                     path: /ping
                     port: *port
+                    # kubelet sends the pod IP as Host, which Allowed Hosts rejects
+                    httpHeaders:
+                      - name: Host
+                        value: localhost
                   initialDelaySeconds: 0
                   periodSeconds: 10
                   timeoutSeconds: 1
