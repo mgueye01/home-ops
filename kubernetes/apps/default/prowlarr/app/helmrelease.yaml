@@ -36,6 +36,9 @@ spec:
               PROWLARR__LOG__DBENABLED: "False"
               PROWLARR__LOG__LEVEL: info
               PROWLARR__SERVER__PORT: &port 80
+              # Host filtering: the gateway name plus every DNS form of the Service
+              # (sonarr/radarr indexers use "prowlarr", homepage the FQDN). localhost is always allowed.
+              PROWLARR__SERVER__ALLOWEDHOSTS: prowlarr.g-eye.io,prowlarr,prowlarr.default,prowlarr.default.svc,prowlarr.default.svc.cluster.local
               PROWLARR__UPDATE__BRANCH: develop
               TZ: Europe/Paris
             envFrom:
@@ -49,6 +52,10 @@ spec:
                   httpGet:
                     path: /ping
                     port: *port
+                    # kubelet sends the pod IP as Host, which Allowed Hosts rejects
+                    httpHeaders:
+                      - name: Host
+                        value: localhost
                   initialDelaySeconds: 0
                   periodSeconds: 10
                   timeoutSeconds: 1

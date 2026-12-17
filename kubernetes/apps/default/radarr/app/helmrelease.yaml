@@ -36,6 +36,9 @@ spec:
               RADARR__LOG__DBENABLED: "False"
               RADARR__LOG__LEVEL: info
               RADARR__SERVER__PORT: &port 80
+              # Host filtering: the gateway name plus every DNS form of the Service
+              # (bazarr/seerr/prowlarr use "radarr", recyclarr/homepage the FQDN). localhost is always allowed.
+              RADARR__SERVER__ALLOWEDHOSTS: radarr.g-eye.io,radarr,radarr.default,radarr.default.svc,radarr.default.svc.cluster.local
               RADARR__UPDATE__BRANCH: develop
               TZ: Europe/Paris
             envFrom:
@@ -49,6 +52,10 @@ spec:
                   httpGet:
                     path: /ping
                     port: *port
+                    # kubelet sends the pod IP as Host, which Allowed Hosts rejects
+                    httpHeaders:
+                      - name: Host
+                        value: localhost
                   initialDelaySeconds: 0
                   periodSeconds: 10
                   timeoutSeconds: 1
