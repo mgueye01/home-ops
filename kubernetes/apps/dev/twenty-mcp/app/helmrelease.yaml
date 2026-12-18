@@ -28,7 +28,7 @@ spec:
             image:
               repository: ghcr.io/mgueye01/twenty-crm-mcp-server
               # renovate: datasource=docker depName=ghcr.io/mgueye01/twenty-crm-mcp-server
-              tag: latest@sha256:7b3a5b2852eb353a931f315815167973a8ddf33e24a00ec64d927ff78efbbb96
+              tag: latest@sha256:53480a8443c5e7ced2d0335eb531539616190850b13f74dc93519c9ba0ded6ea
               pullPolicy: IfNotPresent
 
             env:
