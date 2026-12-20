@@ -12,9 +12,11 @@ spec:
   - fromEndpoints:
     - matchLabels:
         k8s:io.kubernetes.pod.namespace: default
+        app.kubernetes.io/name: karakeep
         app.kubernetes.io/controller: chrome
     - matchLabels:
         k8s:io.kubernetes.pod.namespace: default
+        app.kubernetes.io/name: karakeep
         app.kubernetes.io/controller: meilisearch
     - matchLabels:
         k8s:io.kubernetes.pod.namespace: kube-system

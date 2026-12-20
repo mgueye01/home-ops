@@ -1,0 +1,16 @@
+# Fresh destination for a portable Meilisearch dump, never a snapshot clone.
+# Intentionally unmounted: claim routing and guarded startup are separate changes.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: karakeep-meili-4096-recovered-20261220
+  namespace: default
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: karakeep-meili-4096
+  resources:
+    requests:
+      storage: 5Gi
