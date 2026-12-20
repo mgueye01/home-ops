@@ -5,3 +5,4 @@ resources:
 - ./helmrelease.yaml
 - ./maintenance-storage.yaml
 - ./maintenance-engine-backup.yaml
+- ./recovery-storage.yaml
