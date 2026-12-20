@@ -14,7 +14,9 @@ spec:
   upgrade:
     cleanupOnFail: true
     remediation:
-      retries: 3
+      # Preserve migrated data on upgrade failure; recovery uses a guarded Git revert.
+      retries: 0
+      remediateLastFailure: false
   values:
     controllers:
       karakeep:
