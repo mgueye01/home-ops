@@ -94,7 +94,7 @@ spec:
                   periodSeconds: 3
       writer:
         forceRename: writer
-        replicas: 1
+        replicas: 0
         strategy: Recreate
         pod:
           automountServiceAccountToken: false

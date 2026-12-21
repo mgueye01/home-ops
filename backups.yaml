@@ -7,7 +7,7 @@ spec:
   sourcePVC: retained-app
   paused: true
   trigger:
-    manual: 20261221142736-6-restart-fenced-writer
+    manual: 20261221142736-7-stop-writer
   kopia:
     repository: synthetic-not-configured
     copyMethod: Snapshot
@@ -23,7 +23,7 @@ spec:
   sourcePVC: retained-engine
   paused: true
   trigger:
-    manual: 20261221142736-6-restart-fenced-writer
+    manual: 20261221142736-7-stop-writer
   kopia:
     repository: synthetic-not-configured
     copyMethod: Snapshot
