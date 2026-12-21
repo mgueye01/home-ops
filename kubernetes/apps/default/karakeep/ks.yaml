@@ -29,4 +29,9 @@ spec:
     namespace: flux-system
   timeout: 5m
   wait: true
-  patches: []
+  patches:
+  - target:
+      group: volsync.backube
+      version: v1alpha1
+      kind: ReplicationSource
+    patch: '[{"op": "add", "path": "/spec/paused", "value": true}]'
