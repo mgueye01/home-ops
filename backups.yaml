@@ -4,10 +4,10 @@ metadata:
   name: application
   namespace: hermes-github-recovery-20261221124157
 spec:
-  sourcePVC: candidate-app
+  sourcePVC: recovery-app
   paused: true
   trigger:
-    manual: 20261221124157-14-stop-candidate-engine
+    manual: 20261221124157-15-actual-local-merged-branch-revert
   kopia:
     repository: synthetic-not-configured
     copyMethod: Snapshot
@@ -20,10 +20,10 @@ metadata:
   name: engine
   namespace: hermes-github-recovery-20261221124157
 spec:
-  sourcePVC: candidate-engine
+  sourcePVC: recovery-engine
   paused: true
   trigger:
-    manual: 20261221124157-14-stop-candidate-engine
+    manual: 20261221124157-15-actual-local-merged-branch-revert
   kopia:
     repository: synthetic-not-configured
     copyMethod: Snapshot
