@@ -1,0 +1,322 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hermes-abort-diag-20261221
+  labels:
+    hermes.home-ops/abort-fixture: hermes-abort-diag-20261221
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: hermes-abort-diag-20261221
+  labels:
+    hermes.home-ops/abort-fixture: hermes-abort-diag-20261221
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: caller
+  namespace: hermes-abort-diag-20261221
+  labels:
+    hermes.home-ops/abort-fixture: hermes-abort-diag-20261221
+spec:
+  podSelector:
+    matchLabels:
+      role: caller
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress: []
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+  - to:
+    - podSelector:
+        matchLabels:
+          role: writer
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: caller
+  namespace: hermes-abort-diag-20261221
+  labels:
+    hermes.home-ops/abort-fixture: hermes-abort-diag-20261221
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      role: caller
+  template:
+    metadata:
+      labels:
+        role: caller
+        hermes.home-ops/abort-fixture: hermes-abort-diag-20261221
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: caller
+        image: docker.io/library/python@sha256:7984cf56ceaddebe4fefeb75d64000b9f45d8b77b11a09b24524da6cdc3af0c8
+        imagePullPolicy: IfNotPresent
+        command:
+        - python
+        - -c
+        - import time; time.sleep(86400)
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 24Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: writer
+  namespace: hermes-abort-diag-20261221
+  labels:
+    hermes.home-ops/abort-fixture: hermes-abort-diag-20261221
+spec:
+  podSelector:
+    matchLabels:
+      role: writer
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          role: caller
+    ports:
+    - protocol: TCP
+      port: 8080
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+  - to:
+    - podSelector:
+        matchLabels:
+          role: engine
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: writer
+  namespace: hermes-abort-diag-20261221
+  labels:
+    hermes.home-ops/abort-fixture: hermes-abort-diag-20261221
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      role: writer
+  template:
+    metadata:
+      labels:
+        role: writer
+        hermes.home-ops/abort-fixture: hermes-abort-diag-20261221
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: writer
+        image: docker.io/library/python@sha256:7984cf56ceaddebe4fefeb75d64000b9f45d8b77b11a09b24524da6cdc3af0c8
+        imagePullPolicy: IfNotPresent
+        command:
+        - python
+        - -c
+        - "from http.server import HTTPServer,BaseHTTPRequestHandler\nclass H(BaseHTTPRequestHandler):\n\
+          \ def do_GET(self):\n  self.send_response(200); self.end_headers(); self.wfile.write(b\"\
+          fixture-ok\")\nHTTPServer((\"0.0.0.0\",8080),H).serve_forever()"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 24Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        ports:
+        - name: http
+          containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /
+            port: http
+          periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: writer
+  namespace: hermes-abort-diag-20261221
+  labels:
+    hermes.home-ops/abort-fixture: hermes-abort-diag-20261221
+spec:
+  selector:
+    role: writer
+  ports:
+  - port: 8080
+    targetPort: http
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: engine
+  namespace: hermes-abort-diag-20261221
+  labels:
+    hermes.home-ops/abort-fixture: hermes-abort-diag-20261221
+spec:
+  podSelector:
+    matchLabels:
+      role: engine
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          role: writer
+    ports:
+    - protocol: TCP
+      port: 8080
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: engine
+  namespace: hermes-abort-diag-20261221
+  labels:
+    hermes.home-ops/abort-fixture: hermes-abort-diag-20261221
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      role: engine
+  template:
+    metadata:
+      labels:
+        role: engine
+        hermes.home-ops/abort-fixture: hermes-abort-diag-20261221
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: engine
+        image: docker.io/library/python@sha256:7984cf56ceaddebe4fefeb75d64000b9f45d8b77b11a09b24524da6cdc3af0c8
+        imagePullPolicy: IfNotPresent
+        command:
+        - python
+        - -c
+        - "from http.server import HTTPServer,BaseHTTPRequestHandler\nclass H(BaseHTTPRequestHandler):\n\
+          \ def do_GET(self):\n  self.send_response(200); self.end_headers(); self.wfile.write(b\"\
+          fixture-ok\")\nHTTPServer((\"0.0.0.0\",8080),H).serve_forever()"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 24Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        ports:
+        - name: http
+          containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /
+            port: http
+          periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: engine
+  namespace: hermes-abort-diag-20261221
+  labels:
+    hermes.home-ops/abort-fixture: hermes-abort-diag-20261221
+spec:
+  selector:
+    role: engine
+  ports:
+  - port: 8080
+    targetPort: http
+    protocol: TCP
