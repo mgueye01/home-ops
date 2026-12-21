@@ -18,7 +18,7 @@ spec:
     controllers:
       engine:
         forceRename: engine
-        replicas: 1
+        replicas: 0
         strategy: Recreate
         pod:
           automountServiceAccountToken: false
