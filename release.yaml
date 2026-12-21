@@ -204,14 +204,14 @@ spec:
                   periodSeconds: 3
     persistence:
       engine-data:
-        existingClaim: retained-engine
+        existingClaim: recovery-engine
         advancedMounts:
           engine:
             engine:
             - subPath: meilisearch
               path: /meili_data
       writer-data:
-        existingClaim: retained-app
+        existingClaim: recovery-app
         advancedMounts:
           writer:
             writer:
