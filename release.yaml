@@ -1,0 +1,264 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: native
+  namespace: hermes-exact-recovery-20261221133745
+spec:
+  interval: 10s
+  timeout: 180s
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  upgrade:
+    remediation:
+      retries: 0
+      remediateLastFailure: false
+  values:
+    controllers:
+      engine:
+        forceRename: engine
+        replicas: 1
+        strategy: Recreate
+        pod:
+          automountServiceAccountToken: false
+          nodeSelector:
+            kubernetes.io/hostname: k8s-1
+          dnsPolicy: None
+          dnsConfig: &id001
+            nameservers:
+            - 10.42.2.78
+            - 10.42.0.94
+            searches:
+            - hermes-exact-recovery-20261221133745.svc.cluster.local
+            - svc.cluster.local
+            - cluster.local
+            options:
+            - name: ndots
+              value: '5'
+            - name: timeout
+              value: '2'
+          terminationGracePeriodSeconds: 60
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+          labels:
+            fixture: engine
+        containers:
+          engine:
+            command:
+            - /bin/meilisearch
+            args:
+            - --upgrade-db
+            - --db-path
+            - /meili_data/data.ms
+            - --dump-dir
+            - /meili_data/dumps
+            - --http-addr
+            - 0.0.0.0:7700
+            - --max-indexing-memory
+            - 128MiB
+            - --max-indexing-threads
+            - '1'
+            env:
+            - name: MEILI_ENV
+              value: development
+            - name: MEILI_NO_ANALYTICS
+              value: 'true'
+            - name: MEILI_MASTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: fixture
+                  key: meili
+            resources:
+              requests:
+                cpu: 20m
+                memory: 128Mi
+              limits:
+                memory: 1536Mi
+            image:
+              repository: docker.io/getmeili/meilisearch
+              tag: v1.60.1
+              pullPolicy: IfNotPresent
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: 7700
+                  periodSeconds: 3
+      writer:
+        forceRename: writer
+        replicas: 0
+        strategy: Recreate
+        pod:
+          automountServiceAccountToken: false
+          nodeSelector:
+            kubernetes.io/hostname: k8s-1
+          dnsPolicy: None
+          dnsConfig: *id001
+          terminationGracePeriodSeconds: 60
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+          labels:
+            fixture: writer
+        containers:
+          writer:
+            env:
+            - name: DATA_DIR
+              value: /data
+            - name: MEILI_ADDR
+              value: http://engine:7700
+            - name: NEXTAUTH_URL
+              value: http://127.0.0.1:3000
+            - name: DISABLE_NEW_RELEASE_CHECK
+              value: 'true'
+            - name: DISABLE_SIGNUPS
+              value: 'false'
+            - name: SEMANTIC_SEARCH_ENABLED
+              value: 'false'
+            - name: EMBEDDING_ENABLE_AUTO_INDEXING
+              value: 'false'
+            - name: BROWSER_WEB_URL
+              value: http://chrome:9222
+            - name: CRAWLER_ENABLE_ADBLOCKER
+              value: 'false'
+            - name: CRAWLER_ENABLE_AUTOCONSENT
+              value: 'false'
+            - name: CRAWLER_ALLOWED_INTERNAL_HOSTNAMES
+              value: fixture-asset.hermes-exact-recovery-20261221133745.svc.cluster.local
+            - name: CRAWLER_DOWNLOAD_BANNER_IMAGE
+              value: 'false'
+            - name: CRAWLER_NAVIGATE_TIMEOUT_SEC
+              value: '600'
+            - name: CRAWLER_JOB_TIMEOUT_SEC
+              value: '660'
+            - name: MEILI_MASTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: fixture
+                  key: meili
+            - name: NEXTAUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: fixture
+                  key: session
+            resources:
+              requests:
+                cpu: 20m
+                memory: 128Mi
+              limits:
+                memory: 1536Mi
+            image:
+              repository: ghcr.io/karakeep-app/karakeep
+              tag: 0.36.0
+              pullPolicy: IfNotPresent
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: 3000
+                  periodSeconds: 3
+      chrome:
+        forceRename: chrome
+        replicas: 1
+        strategy: Recreate
+        pod:
+          automountServiceAccountToken: false
+          nodeSelector:
+            kubernetes.io/hostname: k8s-1
+          dnsPolicy: None
+          dnsConfig: *id001
+          terminationGracePeriodSeconds: 60
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+          labels:
+            fixture: chrome
+        containers:
+          chrome:
+            command:
+            - chromium-browser
+            args:
+            - --headless
+            - --no-sandbox
+            - --disable-gpu
+            - --disable-dev-shm-usage
+            - --remote-debugging-address=0.0.0.0
+            - --remote-debugging-port=9222
+            env: []
+            resources:
+              requests:
+                cpu: 20m
+                memory: 128Mi
+              limits:
+                memory: 1536Mi
+            image:
+              repository: docker.io/zenika/alpine-chrome:124@sha256
+              tag: eb3378c1ed0079f94db054a5fe1aaa790a254ec0d6bbc67eda052420d86a179d
+              pullPolicy: IfNotPresent
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 9222
+                  periodSeconds: 3
+    persistence:
+      engine-data:
+        existingClaim: retained-engine
+        advancedMounts:
+          engine:
+            engine:
+            - subPath: meilisearch
+              path: /meili_data
+      writer-data:
+        existingClaim: retained-app
+        advancedMounts:
+          writer:
+            writer:
+            - subPath: karakeep
+              path: /data
+    service:
+      engine:
+        forceRename: engine
+        controller: engine
+        clusterIP: None
+        ports:
+          http:
+            port: 7700
+            targetPort: 7700
+      writer:
+        forceRename: writer
+        controller: writer
+        clusterIP: None
+        ports:
+          http:
+            port: 3000
+            targetPort: 3000
+      chrome:
+        forceRename: chrome
+        controller: chrome
+        clusterIP: None
+        ports:
+          http:
+            port: 9222
+            targetPort: 9222
+    defaultPodOptions:
+      automountServiceAccountToken: false

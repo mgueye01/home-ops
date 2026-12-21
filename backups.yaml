@@ -1,0 +1,31 @@
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: application
+  namespace: hermes-exact-recovery-20261221133745
+spec:
+  sourcePVC: retained-app
+  paused: true
+  trigger:
+    manual: 20261221133745-0-baseline-engine
+  kopia:
+    repository: synthetic-not-configured
+    copyMethod: Snapshot
+    volumeSnapshotClassName: csi-ceph-blockpool
+    storageClassName: hermes-exact-recovery-20261221133745
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: engine
+  namespace: hermes-exact-recovery-20261221133745
+spec:
+  sourcePVC: retained-engine
+  paused: true
+  trigger:
+    manual: 20261221133745-0-baseline-engine
+  kopia:
+    repository: synthetic-not-configured
+    copyMethod: Snapshot
+    volumeSnapshotClassName: csi-ceph-blockpool
+    storageClassName: hermes-exact-recovery-20261221133745
