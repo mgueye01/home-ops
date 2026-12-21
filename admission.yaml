@@ -11,3 +11,10 @@ spec:
   - fromEndpoints:
     - matchLabels:
         k8s:io.kubernetes.pod.namespace: hermes-exact-recovery-20261221142736
+        fixture: engine
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: hermes-exact-recovery-20261221142736
+        fixture: chrome
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: kube-system
+        k8s-app: kube-dns
