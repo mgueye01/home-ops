@@ -4,10 +4,10 @@ metadata:
   name: application
   namespace: hermes-exact-recovery-20261221142736
 spec:
-  sourcePVC: retained-app
+  sourcePVC: recovery-app
   paused: true
   trigger:
-    manual: 20261221142736-8-stop-engine
+    manual: 20261221142736-9-safe-stopped-recovery-baseline
   kopia:
     repository: synthetic-not-configured
     copyMethod: Snapshot
@@ -20,10 +20,10 @@ metadata:
   name: engine
   namespace: hermes-exact-recovery-20261221142736
 spec:
-  sourcePVC: retained-engine
+  sourcePVC: recovery-engine
   paused: true
   trigger:
-    manual: 20261221142736-8-stop-engine
+    manual: 20261221142736-9-safe-stopped-recovery-baseline
   kopia:
     repository: synthetic-not-configured
     copyMethod: Snapshot
