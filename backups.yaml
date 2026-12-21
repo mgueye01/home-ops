@@ -7,7 +7,7 @@ spec:
   sourcePVC: candidate-app
   paused: true
   trigger:
-    manual: 20261221124157-10-publish-candidate-merge
+    manual: 20261221124157-11-start-candidate-engine
   kopia:
     repository: synthetic-not-configured
     copyMethod: Snapshot
@@ -23,7 +23,7 @@ spec:
   sourcePVC: candidate-engine
   paused: true
   trigger:
-    manual: 20261221124157-10-publish-candidate-merge
+    manual: 20261221124157-11-start-candidate-engine
   kopia:
     repository: synthetic-not-configured
     copyMethod: Snapshot
