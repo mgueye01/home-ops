@@ -7,7 +7,7 @@ spec:
   sourcePVC: retained-app
   paused: true
   trigger:
-    manual: 20261221142736-3-failed-preupgrade-immediate-git-unfence
+    manual: 20261221142736-4-retry-held-admission-fenced
   kopia:
     repository: synthetic-not-configured
     copyMethod: Snapshot
@@ -23,7 +23,7 @@ spec:
   sourcePVC: retained-engine
   paused: true
   trigger:
-    manual: 20261221142736-3-failed-preupgrade-immediate-git-unfence
+    manual: 20261221142736-4-retry-held-admission-fenced
   kopia:
     repository: synthetic-not-configured
     copyMethod: Snapshot
