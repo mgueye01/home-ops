@@ -75,7 +75,7 @@ spec:
                 memory: 1536Mi
             image:
               repository: docker.io/getmeili/meilisearch
-              tag: v1.60.2
+              tag: v1.60.1
               pullPolicy: IfNotPresent
             probes:
               readiness:
@@ -204,14 +204,14 @@ spec:
                   periodSeconds: 3
     persistence:
       engine-data:
-        existingClaim: candidate-engine
+        existingClaim: recovery-engine
         advancedMounts:
           engine:
             engine:
             - subPath: meilisearch
               path: /meili_data
       writer-data:
-        existingClaim: candidate-app
+        existingClaim: recovery-app
         advancedMounts:
           writer:
             writer:
