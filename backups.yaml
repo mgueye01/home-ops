@@ -7,7 +7,7 @@ spec:
   sourcePVC: retained-app
   paused: true
   trigger:
-    manual: 20261221133745-0-baseline-engine
+    manual: 20261221133745-1-baseline-native-writer
   kopia:
     repository: synthetic-not-configured
     copyMethod: Snapshot
@@ -23,7 +23,7 @@ spec:
   sourcePVC: retained-engine
   paused: true
   trigger:
-    manual: 20261221133745-0-baseline-engine
+    manual: 20261221133745-1-baseline-native-writer
   kopia:
     repository: synthetic-not-configured
     copyMethod: Snapshot
