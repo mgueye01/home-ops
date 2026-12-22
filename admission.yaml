@@ -11,10 +11,3 @@ spec:
   - fromEndpoints:
     - matchLabels:
         k8s:io.kubernetes.pod.namespace: hermes-gh-abort-20261222110945
-        fixture: engine
-    - matchLabels:
-        k8s:io.kubernetes.pod.namespace: hermes-gh-abort-20261222110945
-        fixture: chrome
-    - matchLabels:
-        k8s:io.kubernetes.pod.namespace: kube-system
-        k8s-app: kube-dns

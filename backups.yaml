@@ -4,10 +4,10 @@ metadata:
   name: application
   namespace: hermes-gh-abort-20261222110945
 spec:
-  paused: true
+  paused: false
   sourcePVC: retained
   trigger:
-    manual: hermes-gh-abort-20261222110945-held-caller-admission-fenced-application
+    manual: hermes-gh-abort-20261222110945-baseline-successful-physical-backups-application
   kopia:
     repository: synthetic-application
     copyMethod: Snapshot
@@ -48,10 +48,10 @@ metadata:
   name: engine
   namespace: hermes-gh-abort-20261222110945
 spec:
-  paused: true
+  paused: false
   sourcePVC: engine-data
   trigger:
-    manual: hermes-gh-abort-20261222110945-held-caller-admission-fenced-engine
+    manual: hermes-gh-abort-20261222110945-baseline-successful-physical-backups-engine
   kopia:
     repository: synthetic-engine
     copyMethod: Snapshot
