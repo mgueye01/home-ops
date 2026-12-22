@@ -7,7 +7,7 @@ spec:
   paused: true
   sourcePVC: retained
   trigger:
-    manual: hermes-gh-abort-20261222110945-baseline-engine-application
+    manual: hermes-gh-abort-20261222110945-baseline-native-writer-application
   kopia:
     repository: synthetic-application
     copyMethod: Snapshot
@@ -51,7 +51,7 @@ spec:
   paused: true
   sourcePVC: engine-data
   trigger:
-    manual: hermes-gh-abort-20261222110945-baseline-engine-engine
+    manual: hermes-gh-abort-20261222110945-baseline-native-writer-engine
   kopia:
     repository: synthetic-engine
     copyMethod: Snapshot
