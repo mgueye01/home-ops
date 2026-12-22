@@ -1,0 +1,13 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: caller-admission
+  namespace: hermes-complete-20261222121042
+spec:
+  endpointSelector:
+    matchLabels:
+      fixture: writer
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: hermes-complete-20261222121042
