@@ -4,10 +4,10 @@ metadata:
   name: application
   namespace: hermes-complete-20261222115016
 spec:
-  paused: false
+  paused: true
   sourcePVC: retained
   trigger:
-    manual: hermes-complete-20261222115016-baseline-successful-physical-backups-application
+    manual: hermes-complete-20261222115016-held-caller-admission-fenced-application
   kopia:
     repository: synthetic-application
     copyMethod: Snapshot
@@ -48,10 +48,10 @@ metadata:
   name: engine
   namespace: hermes-complete-20261222115016
 spec:
-  paused: false
+  paused: true
   sourcePVC: engine-data
   trigger:
-    manual: hermes-complete-20261222115016-baseline-successful-physical-backups-engine
+    manual: hermes-complete-20261222115016-held-caller-admission-fenced-engine
   kopia:
     repository: synthetic-engine
     copyMethod: Snapshot
