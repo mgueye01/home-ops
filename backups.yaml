@@ -7,7 +7,7 @@ spec:
   paused: true
   sourcePVC: retained
   trigger:
-    manual: hermes-complete-20261222115016-baseline-engine-application
+    manual: hermes-complete-20261222115016-baseline-native-writer-application
   kopia:
     repository: synthetic-application
     copyMethod: Snapshot
@@ -51,7 +51,7 @@ spec:
   paused: true
   sourcePVC: engine-data
   trigger:
-    manual: hermes-complete-20261222115016-baseline-engine-engine
+    manual: hermes-complete-20261222115016-baseline-native-writer-engine
   kopia:
     repository: synthetic-engine
     copyMethod: Snapshot
