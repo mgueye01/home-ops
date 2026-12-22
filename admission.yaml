@@ -1,0 +1,13 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: caller-admission
+  namespace: hermes-gh-abort-20261222110945
+spec:
+  endpointSelector:
+    matchLabels:
+      fixture: writer
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: hermes-gh-abort-20261222110945

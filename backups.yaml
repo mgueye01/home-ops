@@ -1,0 +1,87 @@
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: application
+  namespace: hermes-gh-abort-20261222110945
+spec:
+  paused: true
+  sourcePVC: retained
+  trigger:
+    manual: hermes-gh-abort-20261222110945-baseline-engine-application
+  kopia:
+    repository: synthetic-application
+    copyMethod: Snapshot
+    volumeSnapshotClassName: csi-ceph-blockpool
+    storageClassName: ceph-block
+    cacheCapacity: 256Mi
+    contentCacheSizeLimitMB: 32
+    metadataCacheSizeLimitMB: 64
+    moverSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+    moverResources:
+      requests:
+        cpu: 20m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+    moverAffinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+              - k8s-1
+    moverVolumes:
+    - mountPath: repository
+      volumeSource:
+        persistentVolumeClaim:
+          claimName: repository-application
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: engine
+  namespace: hermes-gh-abort-20261222110945
+spec:
+  paused: true
+  sourcePVC: engine-data
+  trigger:
+    manual: hermes-gh-abort-20261222110945-baseline-engine-engine
+  kopia:
+    repository: synthetic-engine
+    copyMethod: Snapshot
+    volumeSnapshotClassName: csi-ceph-blockpool
+    storageClassName: ceph-block
+    cacheCapacity: 256Mi
+    contentCacheSizeLimitMB: 32
+    metadataCacheSizeLimitMB: 64
+    moverSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+    moverResources:
+      requests:
+        cpu: 20m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+    moverAffinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+              - k8s-1
+    moverVolumes:
+    - mountPath: repository
+      volumeSource:
+        persistentVolumeClaim:
+          claimName: repository-engine
