@@ -29,4 +29,15 @@ spec:
     namespace: flux-system
   timeout: 5m
   wait: true
-  patches: []
+  patches:
+  - target:
+      group: volsync.backube
+      version: v1alpha1
+      kind: ReplicationSource
+    patch: '[{"op": "add", "path": "/spec/paused", "value": true}, {"op": "replace", "path": "/spec/trigger", "value": {"manual": "hermes-4380-pause-karakeep-20261222T1424Z"}}]'
+  - target:
+      group: volsync.backube
+      version: v1alpha1
+      kind: ReplicationSource
+      name: karakeep-engine
+    patch: '[{"op": "add", "path": "/spec/paused", "value": true}, {"op": "replace", "path": "/spec/trigger", "value": {"manual": "hermes-4380-pause-engine-20261222T1424Z"}}]'
