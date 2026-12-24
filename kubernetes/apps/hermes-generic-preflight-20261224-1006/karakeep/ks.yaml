@@ -29,5 +29,5 @@ spec:
       spec:
         paused: true
         trigger:
-          manual: hermes-4427-pause-app-20261224T1843Z
+          manual: hermes-4429-pause-app-20261224T2000Z
           schedule: null
