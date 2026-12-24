@@ -27,5 +27,5 @@ spec:
     volumeSnapshotClassName: csi-ceph-blockpool
   sourcePVC: fixture-engine
   trigger:
-    manual: hermes-4423-pause-engine-20261224T1640Z
+    manual: hermes-4427-pause-engine-20261224T1843Z
   paused: true
