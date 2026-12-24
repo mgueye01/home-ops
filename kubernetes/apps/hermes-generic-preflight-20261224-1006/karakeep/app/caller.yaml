@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open-webui
+  namespace: hermes-generic-preflight-20261224-1006
+  annotations:
+    hermes.home-ops/fixture-only: "true"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fixture-caller
+      app.kubernetes.io/controller: open-webui
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fixture-caller
+        app.kubernetes.io/controller: open-webui
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: app
+        image: docker.io/library/python:3.13-alpine
+        command: [python3, -c, "import time; time.sleep(86400)"]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests:
+            cpu: 5m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+---
+# Egress only: an ingress allow rule here would bypass the additive maintenance fence.
+# Empty ingress is intentionally NOT present; baseline caller admission stays open.
+# A namespace-local backup backend is required; external S3 is deliberately blocked.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: fixture-egress-isolation
+  namespace: hermes-generic-preflight-20261224-1006
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - podSelector: {}
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53

@@ -1,0 +1,17 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: karakeep-maintenance-admission
+  namespace: hermes-generic-preflight-20261224-1006
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: karakeep
+      app.kubernetes.io/name: karakeep
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app.kubernetes.io/controller: meilisearch
+  - fromEndpoints:
+    - matchLabels:
+        app.kubernetes.io/controller: chrome

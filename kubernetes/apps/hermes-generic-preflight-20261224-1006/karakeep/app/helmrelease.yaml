@@ -1,0 +1,148 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: karakeep
+  namespace: hermes-generic-preflight-20261224-1006
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 0
+      remediateLastFailure: false
+  values:
+    controllers:
+      karakeep:
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: ghcr.io/karakeep-app/karakeep
+              tag: 0.36.0
+            env:
+              BROWSER_WEB_URL: http://karakeep-chrome.hermes-generic-preflight-20261224-1006.svc.cluster.local:9222
+              MEILI_ADDR: http://karakeep-meilisearch.hermes-generic-preflight-20261224-1006.svc.cluster.local:7700
+              NEXTAUTH_URL: http://karakeep-app:3000
+              DATA_DIR: /data
+              DISABLE_NEW_RELEASE_CHECK: true
+              DISABLE_SIGNUPS: false
+              WORKERS_ENABLED_WORKERS: search
+              SEMANTIC_SEARCH_ENABLED: false
+              EMBEDDING_ENABLE_AUTO_INDEXING: false
+            envFrom:
+            - secretRef:
+                name: fixture-runtime
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+            resources:
+              requests:
+                cpu: 10m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+        replicas: 1
+        pod:
+          nodeSelector:
+            kubernetes.io/hostname: k8s-2
+      chrome:
+        containers:
+          app:
+            image:
+              repository: docker.io/zenika/alpine-chrome
+              tag: 124@sha256:eb3378c1ed0079f94db054a5fe1aaa790a254ec0d6bbc67eda052420d86a179d
+            command:
+            - chromium-browser
+            args:
+            - --headless
+            - --no-sandbox
+            - --disable-gpu
+            - --disable-dev-shm-usage
+            - --remote-debugging-address=0.0.0.0
+            - --remote-debugging-port=9222
+            - --hide-scrollbars
+            securityContext:
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+        replicas: 1
+      meilisearch:
+        strategy: Recreate
+        pod:
+          nodeSelector:
+            kubernetes.io/hostname: k8s-2
+        containers:
+          app:
+            image:
+              repository: docker.io/getmeili/meilisearch
+              tag: v1.60.1
+            args:
+            - /bin/meilisearch
+            - --upgrade-db
+            env:
+              MEILI_NO_ANALYTICS: true
+              MEILI_MASTER_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: fixture-runtime
+                    key: MEILI_MASTER_KEY
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 2Gi
+        replicas: 1
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      automountServiceAccountToken: false
+    persistence:
+      data:
+        existingClaim: fixture-app
+        advancedMounts:
+          karakeep:
+            app:
+            - path: /data
+              subPath: karakeep
+      engine:
+        existingClaim: fixture-engine
+        advancedMounts:
+          meilisearch:
+            app:
+            - path: /meili_data
+              subPath: meilisearch
+    service:
+      app:
+        controller: karakeep
+        ports:
+          http:
+            port: 3000
+      chrome:
+        controller: chrome
+        ports:
+          http:
+            port: 9222
+      meilisearch:
+        controller: meilisearch
+        ports:
+          http:
+            port: 7700
