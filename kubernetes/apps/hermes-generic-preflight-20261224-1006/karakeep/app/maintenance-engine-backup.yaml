@@ -28,4 +28,4 @@ spec:
   sourcePVC: fixture-engine
   trigger:
     manual: baseline-engine-20261224T1740CET
-  paused: false
+  paused: true
