@@ -8,3 +8,4 @@ resources:
 - claims.yaml
 - backup-app.yaml
 - maintenance-engine-backup.yaml
+- admission.yaml
