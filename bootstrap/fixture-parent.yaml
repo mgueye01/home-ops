@@ -1,0 +1,16 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: fixture-parent
+  namespace: hermes-generic-preflight-20261224-1006
+spec:
+  targetNamespace: hermes-generic-preflight-20261224-1006
+  interval: 10s
+  retryInterval: 10s
+  path: ./kubernetes/apps/hermes-generic-preflight-20261224-1006/karakeep
+  prune: false
+  sourceRef:
+    kind: GitRepository
+    name: fixture
+  wait: true
+  timeout: 180s
