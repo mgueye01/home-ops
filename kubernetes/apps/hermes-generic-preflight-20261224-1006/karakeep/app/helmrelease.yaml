@@ -50,7 +50,7 @@ spec:
                 memory: 512Mi
               limits:
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
         pod:
           nodeSelector:
             kubernetes.io/hostname: k8s-2
