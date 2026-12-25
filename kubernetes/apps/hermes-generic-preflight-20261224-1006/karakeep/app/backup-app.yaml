@@ -27,5 +27,5 @@ spec:
     volumeSnapshotClassName: csi-ceph-blockpool
   sourcePVC: fixture-app
   trigger:
-    manual: hermes-4380-pause-application-20261225T1001Z
-  paused: true
+    manual: baseline-app-20261224T1740CET
+  paused: false
