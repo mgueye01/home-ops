@@ -133,7 +133,7 @@ spec:
                   tcpSocket:
                     port: 9222
                   periodSeconds: 4
-        replicas: 1
+        replicas: 0
         pod:
           nodeSelector:
             kubernetes.io/hostname: k8s-2
