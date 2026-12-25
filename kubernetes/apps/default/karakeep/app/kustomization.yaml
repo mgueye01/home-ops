@@ -6,3 +6,4 @@ resources:
 - ./maintenance-storage.yaml
 - ./maintenance-engine-backup.yaml
 - ./recovery-storage.yaml
+- ./qualification-recovery-storage.yaml
