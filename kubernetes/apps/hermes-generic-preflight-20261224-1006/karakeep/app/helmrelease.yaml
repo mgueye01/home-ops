@@ -117,14 +117,14 @@ spec:
       automountServiceAccountToken: false
     persistence:
       data:
-        existingClaim: fixture-app
+        existingClaim: fixture-app-recovery-1124
         advancedMounts:
           karakeep:
             app:
             - path: /data
               subPath: karakeep
       engine:
-        existingClaim: fixture-engine
+        existingClaim: fixture-engine-empty-old-1124
         advancedMounts:
           meilisearch:
             app:
