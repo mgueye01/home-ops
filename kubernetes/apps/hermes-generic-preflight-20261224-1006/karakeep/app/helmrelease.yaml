@@ -27,15 +27,40 @@ spec:
               repository: ghcr.io/karakeep-app/karakeep
               tag: 0.36.0
             env:
-              BROWSER_WEB_URL: http://karakeep-chrome.hermes-generic-preflight-20261224-1006.svc.cluster.local:9222
+              BROWSER_WEB_URL: http://127.0.0.1:9222
               MEILI_ADDR: http://karakeep-meilisearch.hermes-generic-preflight-20261224-1006.svc.cluster.local:7700
-              NEXTAUTH_URL: http://karakeep-app:3000
+              NEXTAUTH_URL: http://127.0.0.1:3000
               DATA_DIR: /data
-              DISABLE_NEW_RELEASE_CHECK: true
-              DISABLE_SIGNUPS: false
-              WORKERS_ENABLED_WORKERS: search
-              SEMANTIC_SEARCH_ENABLED: false
-              EMBEDDING_ENABLE_AUTO_INDEXING: false
+              DISABLE_NEW_RELEASE_CHECK: 'true'
+              DISABLE_SIGNUPS: 'false'
+              SEMANTIC_SEARCH_ENABLED: 'true'
+              EMBEDDING_ENABLE_AUTO_INDEXING: 'true'
+              OPENAI_BASE_URL: http://127.0.0.1:8080/v1
+              INFERENCE_TEXT_MODEL: explicit-test-double
+              INFERENCE_IMAGE_MODEL: explicit-test-double
+              INFERENCE_ENABLE_AUTO_TAGGING: 'true'
+              INFERENCE_ENABLE_AUTO_SUMMARIZATION: 'false'
+              INFERENCE_JOB_TIMEOUT_SEC: '90'
+              EMBEDDING_OPENAI_BASE_URL: http://127.0.0.1:8080/v1
+              EMBEDDING_TEXT_MODEL: explicit-test-double
+              EMBEDDING_DIMENSIONS: '4'
+              CRAWLER_ALLOWED_INTERNAL_HOSTNAMES: 127.0.0.1
+              CRAWLER_ENABLE_ADBLOCKER: 'false'
+              CRAWLER_ENABLE_AUTOCONSENT: 'false'
+              CRAWLER_STORE_SCREENSHOT: 'true'
+              CRAWLER_DOWNLOAD_BANNER_IMAGE: 'false'
+              CRAWLER_NAVIGATE_TIMEOUT_SEC: '60'
+              CRAWLER_JOB_TIMEOUT_SEC: '90'
+              OPENAI_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: fixture-runtime
+                    key: MEILI_MASTER_KEY
+              EMBEDDING_OPENAI_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: fixture-runtime
+                    key: MEILI_MASTER_KEY
             envFrom:
             - secretRef:
                 name: fixture-runtime
@@ -50,6 +75,64 @@ spec:
                 memory: 512Mi
               limits:
                 memory: 2Gi
+          provider-test-double:
+            command:
+            - node
+            - -e
+            - const http=require('http');let calls={chat:0,embedding:0,chrome:0};http.createServer(async(q,r)=>{if(q.url==='/stats'){r.setHeader('content-type','application/json');r.end(JSON.stringify(calls));return}if(q.url==='/article'){if((q.headers['user-agent']||'').includes('Chrome/124.'))calls.chrome++;r.setHeader('content-type','text/html');r.end('<html><head><title>Allworker1252
+              native article</title></head><body><article>'+('<p>Allworker1252 bounded
+              article content for native crawler and search validation.</p>'.repeat(30))+'</article></body></html>');return}let
+              b='';for await(let c of q)b+=c;let x;try{x=JSON.parse(b)}catch{x={}};r.setHeader('content-type','application/json');if(q.url==='/v1/embeddings'){calls.embedding++;let
+              inputs=Array.isArray(x.input)?x.input:[x.input];r.end(JSON.stringify({object:'list',data:inputs.map((v,i)=>({object:'embedding',index:i,embedding:[1,0,0,0]})),model:x.model,usage:{prompt_tokens:1,total_tokens:1}}));return}if(q.url==='/v1/chat/completions'){calls.chat++;r.end(JSON.stringify({id:'explicit-test-double-'+calls.chat,object:'chat.completion',created:1,model:x.model,choices:[{index:0,message:{role:'assistant',content:JSON.stringify({tags:['allworker1252','native-transport']})},finish_reason:'stop'}],usage:{prompt_tokens:1,completion_tokens:1,total_tokens:2}}));return}r.writeHead(404);r.end('{}')}).listen(8080,'0.0.0.0');
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            image:
+              repository: ghcr.io/karakeep-app/karakeep
+              tag: 0.36.0
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 8080
+                  periodSeconds: 4
+          chrome:
+            command:
+            - chromium-browser
+            args:
+            - --headless
+            - --no-sandbox
+            - --disable-gpu
+            - --disable-dev-shm-usage
+            - --remote-debugging-address=0.0.0.0
+            - --remote-debugging-port=9222
+            - --hide-scrollbars
+            resources:
+              requests:
+                cpu: 20m
+                memory: 128Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              capabilities:
+                drop:
+                - ALL
+            image:
+              repository: docker.io/zenika/alpine-chrome
+              tag: 124@sha256:eb3378c1ed0079f94db054a5fe1aaa790a254ec0d6bbc67eda052420d86a179d
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 9222
+                  periodSeconds: 4
         replicas: 1
         pod:
           nodeSelector:
@@ -117,14 +200,14 @@ spec:
       automountServiceAccountToken: false
     persistence:
       data:
-        existingClaim: fixture-app
+        existingClaim: fixture-app-compose-1335
         advancedMounts:
           karakeep:
             app:
             - path: /data
               subPath: karakeep
       engine:
-        existingClaim: fixture-engine
+        existingClaim: fixture-engine-compose-1335
         advancedMounts:
           meilisearch:
             app:
