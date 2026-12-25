@@ -17,17 +17,3 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: karakeep
-  patches:
-  - target:
-      kind: ReplicationSource
-      name: karakeep
-    patch: |-
-      apiVersion: volsync.backube/v1alpha1
-      kind: ReplicationSource
-      metadata:
-        name: karakeep
-      spec:
-        paused: true
-        trigger:
-          manual: hermes-4449-pause-app-20261225T0640Z
-          schedule: null
