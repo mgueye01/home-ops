@@ -189,7 +189,7 @@ spec:
                 cpu: 10m
               limits:
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -200,14 +200,14 @@ spec:
       automountServiceAccountToken: false
     persistence:
       data:
-        existingClaim: fixture-app-compose-1335
+        existingClaim: fixture-app-current-1335
         advancedMounts:
           karakeep:
             app:
             - path: /data
               subPath: karakeep
       engine:
-        existingClaim: fixture-engine-compose-1335
+        existingClaim: fixture-engine-fresh-1335
         advancedMounts:
           meilisearch:
             app:
