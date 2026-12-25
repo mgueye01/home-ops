@@ -90,7 +90,7 @@ spec:
           app:
             image:
               repository: docker.io/getmeili/meilisearch
-              tag: v1.60.2
+              tag: v1.60.1
             args:
             - /bin/meilisearch
             - --upgrade-db
@@ -106,7 +106,7 @@ spec:
                 cpu: 10m
               limits:
                 memory: 2Gi
-        replicas: 0
+        replicas: 1
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -117,14 +117,14 @@ spec:
       automountServiceAccountToken: false
     persistence:
       data:
-        existingClaim: fixture-app-recovery-1124
+        existingClaim: fixture-app-current-1207
         advancedMounts:
           karakeep:
             app:
             - path: /data
               subPath: karakeep
       engine:
-        existingClaim: fixture-engine-empty-old-1124
+        existingClaim: fixture-engine-empty-old-1207
         advancedMounts:
           meilisearch:
             app:
