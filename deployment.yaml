@@ -10,7 +10,7 @@ metadata:
   name: open-webui
   namespace: hermes-owui-current-20261227-1940
 spec:
-  replicas: 1
+  replicas: 0
   revisionHistoryLimit: 3
   selector:
     matchLabels:
@@ -59,7 +59,7 @@ spec:
             secretKeyRef:
               key: key
               name: fixture-key
-        image: ghcr.io/open-webui/open-webui:v0.14.3
+        image: ghcr.io/open-webui/open-webui:v0.14.0
         livenessProbe:
           exec:
             command:
@@ -124,7 +124,7 @@ spec:
       volumes:
       - name: data
         persistentVolumeClaim:
-          claimName: fixture-candidate
+          claimName: fixture-retained
       - emptyDir:
           medium: Memory
         name: tmp
