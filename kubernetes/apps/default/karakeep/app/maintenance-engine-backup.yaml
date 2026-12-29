@@ -28,4 +28,4 @@ spec:
   sourcePVC: karakeep-meili-4096-candidate
   trigger:
     schedule: 46 * * * *
-  paused: true
+  paused: false
