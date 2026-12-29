@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: clickhouse/clickhouse-server
-              tag: 26.12-alpine@sha256:7aabfe537234c07264a0c02533ec5aa44c635bfcdb737e4437e7d544682ac08f
+              tag: 26.12-alpine@sha256:2b93c7b4019d39e6db6a9c5852e56a42cb149ef4aea4421d237b63f7f2e52697
             env:
               CLICKHOUSE_DB: analytics
               CLICKHOUSE_USER: default
