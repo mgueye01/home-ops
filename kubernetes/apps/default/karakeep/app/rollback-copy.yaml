@@ -1,0 +1,31 @@
+# Rollback copy of the v1.60.1 engine for #4096: never mount v1.60.1 on migrated data.
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: karakeep-meili-1601-live
+  namespace: default
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  volumeSnapshotClassName: karakeep-meili-4096
+  source:
+    persistentVolumeClaimName: karakeep-meili-4096-candidate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: karakeep-meili-1601-rollback
+  namespace: default
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: karakeep-meili-4096
+  resources:
+    requests:
+      storage: 5Gi
+  dataSource:
+    apiGroup: snapshot.storage.k8s.io
+    kind: VolumeSnapshot
+    name: karakeep-meili-1601-live
