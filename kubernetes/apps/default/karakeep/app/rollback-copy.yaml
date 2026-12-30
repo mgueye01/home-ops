@@ -29,3 +29,29 @@ spec:
     apiGroup: snapshot.storage.k8s.io
     kind: VolumeSnapshot
     name: karakeep-meili-1601-live
+---
+# Taken with app and engine stopped, before the v1.60.2 migration.
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: karakeep-meili-1601-stopped-engine
+  namespace: default
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  volumeSnapshotClassName: karakeep-meili-4096
+  source:
+    persistentVolumeClaimName: karakeep-meili-4096-candidate
+---
+# Taken with app and engine stopped, before the v1.60.2 migration.
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: karakeep-meili-1601-stopped-app
+  namespace: default
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  volumeSnapshotClassName: karakeep-meili-4096
+  source:
+    persistentVolumeClaimName: karakeep
