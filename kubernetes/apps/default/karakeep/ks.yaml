@@ -34,5 +34,4 @@ spec:
       group: volsync.backube
       version: v1alpha1
       kind: ReplicationSource
-      name: karakeep
     patch: '[{"op": "add", "path": "/spec/paused", "value": true}]'
