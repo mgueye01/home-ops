@@ -3,9 +3,8 @@ kind: Kustomization
 resources:
 - ./externalsecret.yaml
 - ./helmrelease.yaml
+- ./rollback-copy.yaml
 - ./maintenance-storage.yaml
 - ./maintenance-engine-backup.yaml
 - ./recovery-storage.yaml
 - ./qualification-recovery-storage.yaml
-- ./rollback-copy.yaml
-- ./rollback-check.yaml
